@@ -5,6 +5,10 @@ import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { auth } from "./lib/auth.js";
 import { requireAuth, requireRole } from "./middleware/auth.js";
+import managerRouter from "./routes/manager.js";
+import paymentRouter from "./routes/payment.js";
+import customerRouter from "./routes/customer.js";
+import monitoringRouter from "./routes/monitoring.js";
 
 const app = express();
 
@@ -35,9 +39,10 @@ app.get("/api/me", requireAuth, (req, res) => {
   res.json({ user: res.locals.user });
 });
 
-app.get("/api/manager/ping", requireAuth, requireRole("manager"), (req, res) => {
-  res.json({ ok: true });
-});
+app.use("/api/manager", requireAuth, requireRole("manager"), managerRouter);
+app.use("/api/payment", requireAuth, requireRole("payment_agent"), paymentRouter);
+app.use("/api/customer", requireAuth, requireRole("customer"), customerRouter);
+app.use("/api/monitoring", requireAuth, requireRole("monitoring_agent"), monitoringRouter);
 
 app.listen(env.port, () => {
   console.log(`API running on http://localhost:${env.port}`);
