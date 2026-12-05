@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../lib/auth-client";
+import DevUserPicker from "../components/DevUserPicker";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -29,6 +30,14 @@ export default function LoginPage() {
   return (
     <div style={{ maxWidth: 400, margin: "40px auto" }}>
       <h1>Login</h1>
+      {import.meta.env.DEV && (
+        <DevUserPicker
+          onSelect={(email, password) => {
+            setEmail(email);
+            setPassword(password);
+          }}
+        />
+      )}
       <form onSubmit={handleSubmit}>
         <p>
           <label>Email</label>
