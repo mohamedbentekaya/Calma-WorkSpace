@@ -118,7 +118,7 @@ Note: reservation 6 shows as running only for about 2 hours after you run the se
 
 ## 8. Lanes and file ownership
 
-Who takes which lane: to be confirmed. Use the lane names, not people names.
+Lane Staff: BT. Lane Customer: BA. Use the lane names in plans.
 
 ### Lane Staff (manager and payment agent)
 - Branch: staff/backoffice (to be confirmed)

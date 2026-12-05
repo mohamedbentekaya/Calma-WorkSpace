@@ -676,11 +676,11 @@ If a technical error appears:
 
 Sprint 1 foundation and Phase 0 are done. From now on, work runs in two independent lanes. The seed data (database/seed.sql) is the contract between them, so neither lane waits for the other. See PROJECT_STATE.md for the seed data.
 
-Which person takes which lane is decided when the second developer is available. Use the lane names.
+Lane Staff: BT. Lane Customer: BA. Use the lane names in plans.
 
 ### Lane Staff (manager and payment agent)
 
-Branch: staff/backoffice (to be confirmed).
+Branch: staff/backoffice (BT).
 
 Owns:
 - backend/src/routes/manager.ts and payment.ts
@@ -699,7 +699,7 @@ Tasks:
 
 ### Lane Customer (customer and monitoring agent)
 
-Branch: customer/monitoring (to be confirmed).
+Branch: customer/monitoring (BA).
 
 Owns:
 - backend/src/routes/customer.ts and monitoring.ts
