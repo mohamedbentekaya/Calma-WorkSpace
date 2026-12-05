@@ -23,6 +23,7 @@ const testUsers: { name: string; email: string; role: string; category: Category
 
 async function main() {
   // sessions and accounts are deleted automatically (ON DELETE CASCADE)
+  await pool.query("DELETE FROM reservations");
   await pool.query("DELETE FROM users");
   await pool.query("DELETE FROM verifications");
   console.log("Old users deleted.");
