@@ -4,6 +4,7 @@ import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { auth } from "./lib/auth.js";
+import { requireAuth, requireRole } from "./middleware/auth.js";
 
 const app = express();
 
@@ -28,6 +29,14 @@ app.get("/api/health/db", async (_req, res) => {
     console.error("Database check failed:", error);
     res.status(500).json({ status: "error", database: "not connected" });
   }
+});
+
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json({ user: res.locals.user });
+});
+
+app.get("/api/manager/ping", requireAuth, requireRole("manager"), (req, res) => {
+  res.json({ ok: true });
 });
 
 app.listen(env.port, () => {
