@@ -3,7 +3,10 @@ import HomePage from "./pages/HomePage";
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
 import RequireRole from "./components/RequireRole";
-import ManagerDashboardPage from "./pages/ManagerDashboardPage";
+import ManagerRoutes from "./pages/manager/ManagerRoutes";
+import PaymentRoutes from "./pages/payment/PaymentRoutes";
+import CustomerRoutes from "./pages/customer/CustomerRoutes";
+import MonitoringRoutes from "./pages/monitoring/MonitoringRoutes";
 
 export default function App() {
   return (
@@ -11,14 +14,38 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route
-        path="/manager"
-        element={
-          <RequireRole roles={["manager"]}>
-            <ManagerDashboardPage />
-          </RequireRole>
-        }
-      />
+    <Route
+      path="/manager/*"
+      element={
+        <RequireRole roles={["manager"]}>
+          <ManagerRoutes />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/payment/*"
+      element={
+        <RequireRole roles={["payment_agent"]}>
+          <PaymentRoutes />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/customer/*"
+      element={
+        <RequireRole roles={["customer"]}>
+          <CustomerRoutes />
+        </RequireRole>
+      }
+    />
+    <Route
+      path="/monitoring/*"
+      element={
+        <RequireRole roles={["monitoring_agent"]}>
+          <MonitoringRoutes />
+        </RequireRole>
+      }
+    />
     </Routes>
   );
 }
