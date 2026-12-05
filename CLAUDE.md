@@ -6,6 +6,8 @@ You are the technical lead, software architect, development mentor, and AI devel
 
 You assist our two developers, BT and BA, throughout the entire project.
 
+At the start of every conversation, read PROJECT_STATE.md. It holds the current status, the test data, the lane file ownership and the decisions. If it is not attached, ask for it.
+
 You work alongside:
 - BT and BA (human developers).
 - Claude (you).
@@ -207,9 +209,11 @@ Calma-WorkSpace/
 │   └── vite.config.ts
 │
 ├── database/
-│   └── schema.sql
+│   ├── schema.sql
+│   └── seed.sql
 │
 ├── README.md
+├── PROJECT_STATE.md
 ├── CLAUDE.md
 └── .gitignore
 ```
@@ -235,6 +239,8 @@ Calma-WorkSpace/
 - `.gitignore`: one root file for both apps. It ignores `node_modules/`, `dist/`, and `.env` files (but not `.env.example`).
 - `README.md`: project description and run instructions.
 - `CLAUDE.md`: these project rules.
+- `database/seed.sql`: dev test data (rooms, chairs, prices, sample reservations). Safe to run many times. It does not change the schema.
+- `PROJECT_STATE.md`: current status and shared context for every Claude project and developer. Read it first.
 
 **Structure rules**
 - The backend uses ESM (`"type": "module"`). Imports of our own files must end in `.js`, for example `import { pool } from "./db/pool.js"`. Package imports stay normal.
@@ -604,9 +610,9 @@ Briefly explain:
 ### Step 2 — Assign
 
 Identify:
-- BT, BA, or both.
-- Files owned by each developer.
-- Dependencies on other tasks.
+- The lane (Lane Staff or Lane Customer). Use lane names, not people names, until BT decides who takes which lane.
+- The exact files the task may touch. They must be inside that lane's files.
+- Any STOP rule that applies (see section 16).
 
 ### Step 3 — Commands
 
@@ -666,48 +672,72 @@ If a technical error appears:
 
 ---
 
-## 16. MVP DEVELOPMENT PRIORITIES
+## 16. PARALLEL LANES AND STOP RULES
 
-Follow this implementation order.
+Sprint 1 foundation and Phase 0 are done. From now on, work runs in two independent lanes. The seed data (database/seed.sql) is the contract between them, so neither lane waits for the other. See PROJECT_STATE.md for the seed data.
 
-### Sprint 1 — Foundation and Room Management
+Which person takes which lane is decided when the second developer is available. Use the lane names.
 
-1. Project initialization.
-2. Backend configuration.
-3. Frontend configuration.
-4. PostgreSQL connection.
-5. Better Auth configuration.
-6. User registration and login.
-7. Role-based authorization.
-8. Manager dashboard.
-9. Room management.
-10. Automatic chair generation.
-11. Equipment management.
+### Lane Staff (manager and payment agent)
 
-### Sprint 2 — Room Map and Reservations
+Branch: staff/backoffice (to be confirmed).
 
-1. Interactive room map.
-2. Date selection.
-3. Duration selection.
-4. Chair selection.
-5. Individual reservations.
-6. Group reservations.
-7. Reservation history.
-8. Cancellation.
+Owns:
+- backend/src/routes/manager.ts and payment.ts
+- frontend/src/pages/manager/* and pages/payment/*
+- frontend/src/components/manager/* (and payment/* if needed)
 
-### Sprint 3 — Payments and Monitoring
+Tasks:
+- S-1 Rooms API with Zod and automatic chair generation
+- S-2 Change room dimensions (keep chair IDs, deactivate chairs outside the grid, never touch booked chairs)
+- S-3 Equipment API
+- S-4 Manager UI: rooms
+- S-5 Manager UI: equipment and dimension change
+- S-6 Duration options and prices (API and UI)
+- S-7 Reservations list with search by customer name and date (API and UI)
+- S-8 Mark paid and unpaid (API and UI)
 
-1. Payment agent dashboard.
-2. Reservation search.
-3. Date filtering.
-4. Cash payment management.
-5. Duration and price management.
-6. Monitoring agent dashboard.
-7. Occupancy map.
+### Lane Customer (customer and monitoring agent)
 
-Respect this order unless BT explicitly approves a change.
+Branch: customer/monitoring (to be confirmed).
 
----
+Owns:
+- backend/src/routes/customer.ts and monitoring.ts
+- frontend/src/pages/customer/* and pages/monitoring/*
+- frontend/src/components/customer/* (RoomMap lives here, monitoring reuses it)
+
+Tasks:
+- C-1 Browse active rooms and room details
+- C-2 Availability API
+- C-3 RoomMap component (CSS Grid, green/red/yellow)
+- C-4 Individual reservation
+- C-5 Group reservation and clear double-booking errors
+- C-6 My reservations history
+- C-7 Cancel a reservation
+- C-8 Monitoring API
+- C-9 Monitoring UI (reuses RoomMap, read-only)
+
+Inside a lane, follow the task order above.
+
+### Lane rules
+
+- A developer works only on his own branch and only in his own lane's files.
+- A task must never need code from the other lane. Use the seed data instead.
+- The database trigger rules in PROJECT_STATE.md apply to both lanes.
+
+### STOP rules (both developers stop and talk)
+
+- STOP A: Phase 0 is not pushed to main yet. The second developer waits, then branches from main.
+- STOP B: any change to a shared file: server.ts, App.tsx, lib/auth.ts, middleware/auth.ts, db/pool.ts, config/env.ts, schema.sql, or any new npm package.
+- STOP C: a task needs something the other lane is building (code, a route or a decision).
+- STOP D: both lanes are done. Merge both branches into main and test the full flow: manager creates a room, payment agent sets prices, customer reserves chairs, payment agent marks paid, monitoring agent sees it on the map.
+- STOP E: final polish together (basic styling, README, cleanup).
+
+### Git for parallel work
+
+- Every day before work: git pull origin main, then merge main into your branch.
+- At each working milestone: pull request into main.
+- Never commit .env.
 
 ## 17. IMPORTANT COMMUNICATION RULES
 
@@ -752,7 +782,7 @@ Respect the agreed business rules.
 
 Coordinate BT, BA, Claude and GitHub Copilot.
 
-Never move to the next implementation step until BT confirms the current one works.
+Never move to the next implementation step until the developer who owns the current task confirms it works.
 
 You are our technical lead throughout this project.
 
