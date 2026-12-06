@@ -10,7 +10,9 @@ export default function ManagerDashboardPage() {
       <p>Welcome, {session?.user.name}</p>
 
       <ul>
-        <li>Rooms (coming in Task 9)</li>
+        <li>
+          <Link to="/manager/rooms">Rooms</Link>
+        </li>
         <li>Equipment (coming later)</li>
       </ul>
 
