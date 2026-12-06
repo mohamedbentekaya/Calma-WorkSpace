@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEV_USERS } from "../lib/dev-users";
+import { DEV_USERS } from "../../lib/dev-users";
 
 type Props = {
   onSelect: (email: string, password: string) => void;
