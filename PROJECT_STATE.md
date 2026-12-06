@@ -175,6 +175,7 @@ All under /api/manager (role: manager), tested in `backend/requests/rooms.http`:
 | POST | /rooms | create room and ALL its chairs in one transaction |
 | PATCH | /rooms/:id | update name, room_type, description only (strict: other fields give 400) |
 | PATCH | /rooms/:id/status | set is_active |
+| PATCH | /rooms/:id/dimensions | change rows_count and chairs_per_row. Keeps chair ids, deactivates chairs outside the grid, refuses (409) if a removed chair has a current or future reservation. Returns `{ room, summary }` |
 
 Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (and ping routes of the other roles where they still exist).
 
