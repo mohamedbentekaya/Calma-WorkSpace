@@ -4,6 +4,7 @@ import { validate } from "../middleware/validate.js";
 import { idParams } from "../schemas/common.schema.js";
 import {
   createRoomBody,
+  dimensionsBody,
   listRoomsQuery,
   roomStatusBody,
   updateRoomBody,
@@ -25,5 +26,9 @@ router.patch(
   validate({ params: idParams, body: roomStatusBody }),
   roomController.setStatus
 );
-
+router.patch(
+  "/:id/dimensions",
+  validate({ params: idParams, body: dimensionsBody }),
+  roomController.changeDimensions
+);
 export default router;

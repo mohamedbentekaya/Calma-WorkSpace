@@ -4,6 +4,7 @@ import type { Request, Response } from "express";
 import * as roomService from "../services/room.service.js";
 import type {
   CreateRoomInput,
+  DimensionsInput,
   ListRoomsQuery,
   RoomStatusInput,
   UpdateRoomInput,
@@ -34,4 +35,10 @@ export async function setStatus(_req: Request, res: Response) {
   const { id } = res.locals.params as { id: string };
   const body = res.locals.body as RoomStatusInput;
   res.json(await roomService.setRoomStatus(id, body.is_active));
+}
+
+export async function changeDimensions(_req: Request, res: Response) {
+  const { id } = res.locals.params as { id: string };
+  const body = res.locals.body as DimensionsInput;
+  res.json(await roomService.changeRoomDimensions(id, body));
 }
