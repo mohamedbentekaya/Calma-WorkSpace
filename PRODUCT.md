@@ -53,6 +53,35 @@ The database is PostgreSQL and is the final source of truth for room dimensions,
 - Product name: Calma WorkSpace.
 - The MVP favors simple, direct, beginner-friendly interfaces and working behavior over unnecessary architecture or visual complexity.
 - The project uses the English labels and terminology already defined in the repository.
+## Brand Personality
+
+Calm, focused, trustworthy. The name means "calm": the interface should feel like a quiet study room, not a busy startup dashboard.
+
+Tone of the text: short, clear, friendly, never salesy. English labels only.
+
+## Design Direction
+
+- Customers use the app mostly on phones, often students. Mobile first, large tap targets, readable text.
+- Staff use desktop. Their dashboards are tools: dense but clear tables and forms, nothing decorative.
+- The room map is the most important screen. Chair colors must be easy to tell apart and must not rely on color alone: GREEN available, RED reserved for the selected time, YELLOW running now. Add a legend, and a second signal (label, icon or pattern) for each state.
+- Prices are in TND with three decimals. Show the unit every time.
+- Accessible: good contrast, visible focus, keyboard usable, errors written next to the field.
+- Plain CSS in `index.css` and class names. No UI library, no new package.
+
+## Anti-references
+
+Avoid the typical AI-generated look:
+- Purple/blue gradients, glowing cards, glassmorphism.
+- Cards inside cards, identical icon-plus-title card grids, big meaningless hero sections.
+- Emoji as icons, decorative animations, fake testimonials or fake statistics.
+- Generic "SaaS dashboard" styling with no link to a study center.
+
+## Design Principles
+
+- Calm before clever: few colors, generous spacing, one clear action per screen.
+- Clarity of state: a reservation's status (pending payment, confirmed, cancelled, completed) is visible at a glance.
+- The same pattern everywhere: one button style, one form style, one table style, so BT and BA produce one consistent app.
+- A restyle never changes logic, props, hooks, api calls or routes.
 
 ## Evidence on Hand
 
