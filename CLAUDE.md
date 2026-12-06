@@ -293,7 +293,7 @@ Details:
 - Hooks return `{ data, loading, error, reload, ...actions }`. Actions throw on error. The component or page catches and shows the message.
 - Show `ApiError.details` (validation list) under the form.
 - Backend validation is the real protection. Frontend checks are only for comfort.
-- Styling stays minimal until STOP E.
+- Design: follow PRODUCT.md (and DESIGN.md once it exists). Use the Impeccable skill in Copilot (`/impeccable`). Styling is plain CSS in `index.css` plus class names. No UI library, no new package. A restyle never changes logic, props, hooks, api calls or routes.
 - `RequireRole` already protects routes. Never rely on it for security.
 
 ---
@@ -489,6 +489,7 @@ Frontend: `api/customer/*`, `api/monitoring/*`, `hooks/customer/*`, `hooks/monit
 
 ### Shared files (STOP B: stop and talk before changing)
 `server.ts`, `App.tsx`, `main.tsx`, `index.css`, `lib/auth.ts`, `lib/errors.ts`, `lib/http.ts`, `lib/auth-client.ts`, `config/env.ts`, everything in `db/`, everything in `middleware/`, `schemas/common.schema.ts`, `components/shared/*`, `database/schema.sql`, `database/seed.sql`, `README.md`, `CLAUDE.md`, `PROJECT_STATE.md`, any `package.json`, any new npm package, any new top-level folder.
+Global design tokens and styles (`index.css`) are changed only by BT, after a STOP B talk. Component styles stay in the lane that owns the component.
 
 ### Tasks
 Lane Staff:
@@ -519,7 +520,7 @@ Follow the order inside each lane. A task must never need code from the other la
 - STOP B: change to a shared file, a new npm package or a new top-level folder.
 - STOP C: a task needs something the other lane builds (code, a route, a decision).
 - STOP D: both lanes done. Merge both branches, test the full flow: manager creates a room, payment agent sets prices, customer reserves chairs, payment agent marks paid, monitoring agent sees it on the map.
-- STOP E: final polish together (basic styling, README, cleanup).
+- STOP E: final polish together (README, cleanup, last design pass with /impeccable polish).
 
 ---
 

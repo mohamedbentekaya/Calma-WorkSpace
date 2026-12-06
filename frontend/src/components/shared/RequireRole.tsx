@@ -10,7 +10,7 @@ type Props = {
 export default function RequireRole({ roles, children }: Props) {
   const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) return <p>Loading...</p>;
+  if (isPending) return <p className="state-message state-message--loading">Loading...</p>;
 
   if (!session) return <Navigate to="/login" replace />;
 

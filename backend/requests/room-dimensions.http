@@ -1,0 +1,118 @@
+# Run database/seed.sql BEFORE this file (it must give exactly 4 rooms).
+# Rooms sorted by name: [0] Closed, [1] Meeting, [2] Quiet, [3] Training.
+# Run steps 1 and 2 first, then the others in order.
+@baseUrl = http://localhost:3000
+
+### 1. Login as manager (run this first)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 2. List rooms (expect 200, 4 rooms; the next steps read their ids from here)
+# @name rooms
+GET {{baseUrl}}/api/manager/rooms
+
+### 3. Training Room 3x5 to 2x5 (expect 200, chairs_deactivated 5: chairs 11 to 15 are free)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[3].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 5 }
+
+### 4. Training Room 2x5 to 1x5 (expect 409, chairs 6, 7, 8 are booked; nothing changes)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[3].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 1, "chairs_per_row": 5 }
+
+### 5. Training Room same size 2x5 (expect 200, all summary values 0)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[3].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 5 }
+
+### 6. Quiet Room 2x3 to 1x2 (expect 200, chairs_deactivated 4; cancelled reservation does not block chair 3)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 1, "chairs_per_row": 2 }
+
+### 7. Quiet Room back to 2x3 (expect 200, chairs_reactivated 4, chairs_created 0, same chair ids)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3 }
+
+### 8. Quiet Room to 1x1 (expect 409, chair 2 has a future reservation)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 1, "chairs_per_row": 1 }
+
+### 9. Meeting Room 2x4 to 2x3 (expect 200, chairs_deactivated 2, chairs_renumbered 3: row 2 becomes 4, 5, 6)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[1].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3 }
+
+### 10. Meeting Room back to 2x4 (expect 200, chairs_reactivated 2, chairs_renumbered 3: row 2 becomes 5, 6, 7, 8)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[1].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 4 }
+
+### 11. Quiet Room 2x3 to 3x3 (expect 200, chairs_created 3, capacity 9)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 3, "chairs_per_row": 3 }
+
+### 12. Zero rows (expect 400 with details)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 0, "chairs_per_row": 3 }
+
+### 13. 21 chairs per row (expect 400)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 21 }
+
+### 14. Missing field (expect 400)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2 }
+
+### 15. Extra field (expect 400)
+PATCH {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3, "name": "Hacker" }
+
+### 16. Unknown room id (expect 404)
+PATCH {{baseUrl}}/api/manager/rooms/00000000-0000-0000-0000-0000000000ff/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3 }
+
+### 17. Bad id (expect 400)
+PATCH {{baseUrl}}/api/manager/rooms/abc/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3 }
+
+### 18. Security: login as student (expect 200), then run step 19
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 19. Same request as step 16 as student (expect 403)
+PATCH {{baseUrl}}/api/manager/rooms/00000000-0000-0000-0000-0000000000ff/dimensions
+Content-Type: application/json
+
+{ "rows_count": 2, "chairs_per_row": 3 }
