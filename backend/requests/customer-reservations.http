@@ -1,0 +1,240 @@
+# Run database/seed.sql before this file. Re-running the seed deletes the reservations this file creates.
+# Run requests in order. Log in as student in step 1; steps 20-22 require manager login, Closed Room lookup, then student login; steps 24-25 require manager login for the security check.
+
+@baseUrl = http://localhost:3000
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+@later = {{$datetime "YYYY-MM-DD" 10 d}}
+@yesterday = {{$datetime "YYYY-MM-DD" -1 d}}
+
+### 1. Login as student (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 2. List active rooms (expect 200, 3 rooms sorted by name)
+# @name rooms
+GET {{baseUrl}}/api/customer/rooms
+
+### 3. Get Quiet Room details (expect 200; first duration option is 60 minutes)
+# @name quiet
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}
+
+### 4. Get Quiet Room availability later at 10:00 (expect 200; chair 4 is available)
+# @name avail
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{later}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 5. Create one-chair reservation (expect 201; pending_payment/unpaid, one chair, both prices "2.500")
+# @name created
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 6. Repeat the same reservation (expect 409, One or more chairs are already reserved for this time)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 7. Check availability after the reservation (expect 200; chair 4 is reserved)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{later}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 8. Get Quiet Room availability tomorrow at 10:00 (expect 200; chair 3 is available)
+# @name availTomorrow
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 9. Reserve Quiet Room chair 3 at tomorrow 10:00 (expect 201; cancelled reservation does not block it)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{tomorrow}}",
+  "hour": 10,
+  "chair_ids": ["{{availTomorrow.response.body.chairs[2].id}}"]
+}
+
+### 10. Reserve Quiet Room chair 1 at tomorrow 10:00 (expect 409, chair is already reserved)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{tomorrow}}",
+  "hour": 10,
+  "chair_ids": ["{{availTomorrow.response.body.chairs[0].id}}"]
+}
+
+### 11. Create reservation in the past (expect 400, Start time must be in the future)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{yesterday}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 12. Send two chair ids in C-4 (expect 400)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": [
+    "{{avail.response.body.chairs[3].id}}",
+    "{{avail.response.body.chairs[4].id}}"
+  ]
+}
+
+### 13. Send forbidden customer_id field (expect 400, strict body)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"],
+  "customer_id": "00000000-0000-0000-0000-000000000001"
+}
+
+### 14. Send invalid hour, date and purpose (expect 400 with details)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "x",
+  "date": "2026-13-45",
+  "hour": 25,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 15. Use an unknown room id (expect 404, Room not found)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "00000000-0000-0000-0000-0000000000ff",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 16. Use an unknown duration option (expect 404, Duration option not found)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "00000000-0000-0000-0000-0000000000ff",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 17. Get Training Room details (expect 200; first duration option is 60 minutes)
+# @name training
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[2].id}}
+
+### 18. Get Training Room availability (expect 200; first chair id is from Training Room)
+# @name availTraining
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[2].id}}/availability?date={{later}}&hour=10&duration_option_id={{training.response.body.duration_options[0].id}}
+
+### 19. Use a Training Room chair in a Quiet Room reservation (expect 404, Chair not found in this room)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{availTraining.response.body.chairs[0].id}}"]
+}
+
+### 20. Login as manager to look up inactive Closed Room (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 21. Find Closed Room's id as manager (expect 200, only Closed Room)
+# @name closedRooms
+GET {{baseUrl}}/api/manager/rooms?is_active=false
+
+### 22. Login as student again (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 23. Create reservation in inactive Closed Room (expect 404, Room not found)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{closedRooms.response.body.$[0].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
+
+### 24. Login as manager before the wrong-role check (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 25. Create reservation as manager (expect 403)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
+}
