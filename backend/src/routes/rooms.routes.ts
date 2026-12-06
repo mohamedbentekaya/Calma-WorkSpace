@@ -10,6 +10,8 @@ import {
   updateRoomBody,
 } from "../schemas/room.schema.js";
 import * as roomController from "../controllers/room.controller.js";
+import { roomEquipmentBody } from "../schemas/equipment.schema.js";
+import * as equipmentController from "../controllers/equipment.controller.js";
 
 const router = Router();
 
@@ -30,5 +32,15 @@ router.patch(
   "/:id/dimensions",
   validate({ params: idParams, body: dimensionsBody }),
   roomController.changeDimensions
+);
+router.get(
+  "/:id/equipment",
+  validate({ params: idParams }),
+  equipmentController.listRoomEquipment
+);
+router.put(
+  "/:id/equipment",
+  validate({ params: idParams, body: roomEquipmentBody }),
+  equipmentController.replaceRoomEquipment
 );
 export default router;

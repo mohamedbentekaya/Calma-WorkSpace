@@ -1,0 +1,127 @@
+# Run database/seed.sql before this file.
+@baseUrl = http://localhost:3000
+
+### 1. Login as manager (run this first, it saves the cookie)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 2. List rooms (expect 200, 4 rooms; use Quiet Room at index 2)
+# @name rooms
+GET {{baseUrl}}/api/manager/rooms
+
+### 3. List equipment (expect 200, 5 items; verify the sorted order)
+# Name order: Air conditioning, Power sockets, Projector, Whiteboard, Wi-Fi.
+# @name equipment
+GET {{baseUrl}}/api/manager/equipment
+
+### 4. Create equipment (expect 201, name is Microphone)
+# @name createEquipment
+POST {{baseUrl}}/api/manager/equipment
+Content-Type: application/json
+
+{ "name": "Microphone" }
+
+### 5. Create the same equipment again (expect 409)
+POST {{baseUrl}}/api/manager/equipment
+Content-Type: application/json
+
+{ "name": "Microphone" }
+
+### 6. Empty equipment name (expect 400)
+POST {{baseUrl}}/api/manager/equipment
+Content-Type: application/json
+
+{ "name": "   " }
+
+### 7. Extra field (expect 400)
+POST {{baseUrl}}/api/manager/equipment
+Content-Type: application/json
+
+{ "name": "Extra item", "created_at": "today" }
+
+### 8. Rename the created equipment (expect 200)
+PATCH {{baseUrl}}/api/manager/equipment/{{createEquipment.response.body.id}}
+Content-Type: application/json
+
+{ "name": "Microphone Updated" }
+
+### 9. Rename to existing equipment name Wi-Fi (expect 409)
+PATCH {{baseUrl}}/api/manager/equipment/{{createEquipment.response.body.id}}
+Content-Type: application/json
+
+{ "name": "Wi-Fi" }
+
+### 10. Update unknown equipment id (expect 404)
+PATCH {{baseUrl}}/api/manager/equipment/00000000-0000-0000-0000-0000000000ff
+Content-Type: application/json
+
+{ "name": "Missing item" }
+
+### 11. Bad equipment id (expect 400)
+PATCH {{baseUrl}}/api/manager/equipment/abc
+Content-Type: application/json
+
+{ "name": "Invalid id" }
+
+### 12. Delete the created equipment (expect 200, deleted true)
+DELETE {{baseUrl}}/api/manager/equipment/{{createEquipment.response.body.id}}
+
+### 13. Delete it again (expect 404)
+DELETE {{baseUrl}}/api/manager/equipment/{{createEquipment.response.body.id}}
+
+### 14. List Quiet Room equipment (expect 200, 3 items)
+GET {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+
+### 15. Replace Quiet Room equipment with Wi-Fi and Projector (expect 200, 2 items)
+PUT {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+Content-Type: application/json
+
+{
+  "equipment_ids": [
+    "{{equipment.response.body.$[4].id}}",
+    "{{equipment.response.body.$[2].id}}"
+  ]
+}
+
+### 16. Remove all Quiet Room equipment (expect 200, empty list)
+PUT {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+Content-Type: application/json
+
+{ "equipment_ids": [] }
+
+### 17. PUT an unknown equipment id (expect 400, Unknown equipment id)
+PUT {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+Content-Type: application/json
+
+{ "equipment_ids": ["00000000-0000-0000-0000-0000000000ff"] }
+
+### 18. PUT to an unknown room (expect 404)
+PUT {{baseUrl}}/api/manager/rooms/00000000-0000-0000-0000-0000000000ff/equipment
+Content-Type: application/json
+
+{ "equipment_ids": [] }
+
+### 19. Bad equipment_ids value (expect 400)
+PUT {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+Content-Type: application/json
+
+{ "equipment_ids": "not-an-array" }
+
+### 20. Bad equipment id format (expect 400)
+PUT {{baseUrl}}/api/manager/rooms/{{rooms.response.body.$[2].id}}/equipment
+Content-Type: application/json
+
+{ "equipment_ids": ["abc"] }
+
+### 21. Login as student (expect 200), then run step 22
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 22. Security: student cannot list equipment (expect 403)
+GET {{baseUrl}}/api/manager/equipment
