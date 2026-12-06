@@ -8,26 +8,33 @@ Update this file when a shared decision changes (STOP B rules apply).
 
 - Sprint 1 foundation: DONE (project init, PostgreSQL, Better Auth, register, login, role guards).
 - Phase 0 (shared setup): DONE.
-- Refactor R-1 to R-5: DONE. Layered backend (routes, schemas, controllers, services, models), frontend folders (api, hooks, types, components by role), `.http` test files, new CLAUDE.md and PROJECT_STATE.md. Merged into main.
-- Lane Staff (BT):
-  - S-1 Rooms API: DONE (it is the reference slice, tested with `backend/requests/rooms.http`).
-  - S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
-  - S-2 Change room dimensions API: DONE (tested with `backend/requests/room-dimensions.http`). The dimension form in the UI is part of S-5.
-  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
-  - NEXT: UI restyle with Impeccable, then S-3 frontend.
-  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
-  - UI restyle: DONE for colors (UI-1) and for the app frame, home page and dashboard template (UI-2). Manager rooms page restyle is NEXT. After it, a PR into main.
-  - NEXT after the restyle: S-3 frontend (equipment UI).
-  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
-  - UI restyle: DONE for colors (UI-1) and for the app frame, home page and dashboard template (UI-2). Manager rooms page restyle is NEXT. After it, a PR into main.
-  - NEXT after the restyle: S-3 frontend (equipment UI).
-- Lane Customer (BA): STARTED. First task: C-1 backend (browse rooms API). The C-1 frontend waits for the design merge into main (D9).
+- Refactor R-1 to R-5: DONE. Layered backend (routes, schemas, controllers, services, models), frontend folders (api, hooks, types, components by role), `.http` test files, CLAUDE.md and PROJECT_STATE.md. Merged into main.
+- Design (D9): DONE and merged into main. PRODUCT.md, DESIGN.md, colors (UI-1), app frame, home page and dashboard template (UI-2), manager rooms page restyle. Lane Customer frontend can start (merge main first).
+
+### Lane Staff (BT)
+- S-1 Rooms API: DONE (reference slice, `backend/requests/rooms.http`).
+- S-2 Change room dimensions API: DONE (`room-dimensions.http`). The dimension form is part of S-5.
+- S-3 Equipment API: DONE (`equipment.http`).
+- S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
+- NEXT: S-3 frontend (equipment UI), then S-5, S-6, S-7, S-8.
+- BT: update these lines if you finished another task.
+
+### Lane Customer (BA)
+- C-1 Browse rooms API: DONE backend (tested by BA with `customer-rooms.http`).
+- C-2 Availability API: DONE backend (tested by BA with `customer-availability.http`).
+- C-4 Individual reservation API: DONE backend (tested by BA with `customer-reservations.http`).
+- Branch customer/monitoring has main merged (design included).
+- NEXT: C-1 frontend (room list and details), then C-3 RoomMap.
+- Not started: C-5 group reservation, C-6 my reservations, C-7 cancel, C-8 and C-9 monitoring.
+- Note: the tests above passed on BA's machine. Claude did not review the code of C-1, C-2 and C-4.
+
 ## 2. Stack
 
 - Backend: Node, Express 5.3.0, TypeScript, ESM, pg, Better Auth 1.7.29, Zod 4.6.7, dotenv, cors.
-- Frontend: React, TypeScript, Vite, React Router, Better Auth React client. Plain `fetch` through `lib/http.ts`.
+- Frontend: React, TypeScript, Vite, React Router, Better Auth React client, react-icons (used by AppShell). Plain `fetch` through `lib/http.ts`.
 - Backend ESM rule: our own imports end in `.js` (`import { pool } from "../db/pool.js"`). Frontend imports have no extension.
 - Run backend scripts with `npx tsx`.
+- Windows PowerShell: use `npx.cmd` when `npx` is blocked by the script policy.
 - Dev ports: backend 3000, frontend 5173.
 - Frontend env: `VITE_API_URL=http://localhost:3000`.
 - Checks: `npx tsc --noEmit` (backend/), `npm run build` (frontend/).
@@ -38,7 +45,7 @@ Update this file when a shared decision changes (STOP B rules apply).
 - Name: calma_workspace (PostgreSQL, pgAdmin 4). 11 tables, 1 view, 7 functions.
 - Never recreate, rename, migrate or edit schema.sql without BT's approval.
 - UUID ids, snake_case columns.
-- Prices: numeric(10,3), TND, PER CHAIR.
+- Prices: numeric(10,3), TND, PER CHAIR. pg returns numeric as a string: keep it as a string.
 - rooms.capacity is generated. Never insert or update it.
 - reservations_with_status gives effective_status (completed once end_time has passed). Use it for reading.
 
@@ -76,6 +83,7 @@ Rules the database already enforces (do not repeat them badly in code):
   - components/shared/RequireRole.tsx protects routes.
   - App.tsx already has /manager/*, /payment/*, /customer/*, /monitoring/* behind RequireRole. Do not edit App.tsx.
   - Each role has a XxxRoutes.tsx in pages/<role>/. Add your pages there.
+  - CustomerRoutes.tsx wraps its pages in AppShell (role="customer"). Other roles follow the same pattern as they are restyled.
   - UserStatus shows a "My dashboard" link by role.
 - Staff accounts are created manually in PostgreSQL. No public staff registration.
 
@@ -102,7 +110,7 @@ It deletes ALL reservations and ALL users, creates the 7 users, sets staff roles
 Order to reset everything:
 1. npx tsx src/scripts/seed-users.ts (from backend/)
 2. Run database/seed.sql in pgAdmin (F5)
-seed.sql can be run many times. It deletes rooms, chairs, equipment, duration options and reservations, then recreates them. Start times are relative to now(), so the data is useful on any day. Re-running it also removes test rooms created by `.http` tests.
+seed.sql can be run many times. It deletes rooms, chairs, equipment, duration options and reservations, then recreates them. Start times are relative to now(), so the data is useful on any day. Re-running it also removes test rooms and reservations created by `.http` tests.
 
 Equipment: Wi-Fi, Projector, Whiteboard, Air conditioning, Power sockets.
 
@@ -137,17 +145,25 @@ Real files today:
 
 ```
 backend/
-  requests/rooms.http
+  requests/rooms.http, room-dimensions.http, equipment.http,
+           customer-rooms.http, customer-availability.http, customer-reservations.http
   src/
     config/env.ts
     db/pool.ts, transaction.ts
     lib/auth.ts, errors.ts
     middleware/auth.ts, validate.ts, errorHandler.ts
-    schemas/common.schema.ts, room.schema.ts
-    models/room.model.ts
-    services/room.service.ts
-    controllers/room.controller.ts
-    routes/manager.ts, payment.ts, customer.ts, monitoring.ts, rooms.routes.ts
+    schemas/common.schema.ts, room.schema.ts, equipment.schema.ts,
+            customer-availability.schema.ts, customer-reservation.schema.ts
+    models/room.model.ts, equipment.model.ts,
+           customer-room.model.ts, customer-availability.model.ts, customer-reservation.model.ts
+    services/room.service.ts, equipment.service.ts,
+             customer-room.service.ts, customer-availability.service.ts, customer-reservation.service.ts
+    controllers/room.controller.ts, equipment.controller.ts,
+                customer-room.controller.ts, customer-availability.controller.ts,
+                customer-reservation.controller.ts
+    routes/manager.ts, payment.ts, customer.ts, monitoring.ts,
+           rooms.routes.ts, equipment.routes.ts,
+           customer-rooms.routes.ts, customer-reservations.routes.ts
     scripts/seed-users.ts
     server.ts
 frontend/src/
@@ -155,14 +171,11 @@ frontend/src/
     hooks/manager/useRooms.ts
     types/room.ts
     lib/auth-client.ts, dev-users.ts, http.ts
-    components/shared/DevUserPicker.tsx, RequireRole.tsx, UserStatus.tsx
+    components/shared/AppShell.tsx, PageHeader.tsx, DevUserPicker.tsx, RequireRole.tsx, UserStatus.tsx
     components/manager/rooms/RoomForm.tsx, RoomList.tsx
     pages/manager/ManagerDashboardPage.tsx, ManagerRoomsPage.tsx, ManagerRoutes.tsx
     pages/customer, pages/payment, pages/monitoring (dashboard + routes only)
     pages/HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
-    frontend/src/components/shared/AppShell.tsx, PageHeader.tsx
-    backend/src/models/equipment.model.ts, services/equipment.service.ts, controllers/equipment.controller.ts, routes/equipment.routes.ts, schemas/equipment.schema.ts
-    backend/requests/equipment.http, room-dimensions.http
 ```
 
 Reusable helpers:
@@ -171,12 +184,13 @@ Reusable helpers:
 - `validate({ params, query, body })` in middleware/validate.ts. Clean values go to `res.locals.params`, `res.locals.query`, `res.locals.body`.
 - `idParams` (z.guid) in schemas/common.schema.ts.
 - `http<T>(path, { method, body })` and `ApiError` in frontend lib/http.ts (sends the cookie, reads JSON, throws ApiError with status, message, details).
+- `AppShell` (role prop) and `PageHeader` in components/shared. CSS classes are listed in DESIGN.md.
 
 Error JSON shape: `{ "error": "message", "details": [{ "field": "...", "message": "..." }] }`. 400 validation, 401 not logged in, 403 wrong role, 404 not found, 409 duplicate or database rule.
 
 ## 8. Endpoints that exist
 
-All under /api/manager (role: manager), tested in `backend/requests/rooms.http`:
+### /api/manager (role: manager), tested in `backend/requests/rooms.http`, `room-dimensions.http`, `equipment.http`
 
 | Method | Path | What |
 |---|---|---|
@@ -186,6 +200,19 @@ All under /api/manager (role: manager), tested in `backend/requests/rooms.http`:
 | PATCH | /rooms/:id | update name, room_type, description only (strict: other fields give 400) |
 | PATCH | /rooms/:id/status | set is_active |
 | PATCH | /rooms/:id/dimensions | change rows_count and chairs_per_row. Keeps chair ids, deactivates chairs outside the grid, refuses (409) if a removed chair has a current or future reservation. Returns `{ room, summary }` |
+
+Equipment endpoints (S-3) are in `backend/requests/equipment.http`. BT: add the table here.
+
+### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`
+
+| Method | Path | What |
+|---|---|---|
+| GET | /rooms | active rooms only, sorted by name. Each room: id, name, room_type, description, rows_count, chairs_per_row, capacity, equipment [{ id, name }] |
+| GET | /rooms/:id | one active room, same fields plus duration_options [{ id, duration_minutes, price_per_chair }] (active only, sorted by minutes). Unknown or inactive id: 404 "Room not found" |
+| GET | /rooms/:id/availability?date=YYYY-MM-DD&hour=0..23&duration_option_id=guid | active chairs of the room with state `available`, `reserved` or `running`. Returns room_id, date, hour, duration_option_id, duration_minutes, start_time, end_time, chairs [{ id, chair_number, row_number, column_number, state }]. 404 "Room not found" or "Duration option not found" |
+| POST | /reservations | create ONE reservation with ONE chair. Body (strict): room_id, duration_option_id, purpose, date, hour (number), chair_ids (exactly 1 in C-4). Returns 201 with the reservation and chairs [{ id, chair_number }]. Status is pending_payment and payment_status is unpaid |
+
+POST /reservations errors: 400 validation or "Start time must be in the future", 404 "Room not found" / "Duration option not found" / "Chair not found in this room", 409 "One or more chairs are already reserved for this time" (23P01) or a database rule message (23514).
 
 Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (and ping routes of the other roles where they still exist).
 
@@ -199,7 +226,10 @@ Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (a
 - D6: no new libraries for the MVP (no axios, no TanStack Query, no ORM).
 - D7: backend tests are `.http` files (REST Client), not curl.
 - D8: `z.guid()` for ids, because seed ids are not strict UUIDs.
-- D9: styling starts now (not at STOP E). Design guide: PRODUCT.md, DESIGN.md, Impeccable skill in Copilot. BT restyles the existing UI first and merges it into main. Lane Customer builds its frontend only after that merge.
+- D9: styling starts now. Design guide: PRODUCT.md, DESIGN.md, Impeccable skill in Copilot. BT's restyle is merged into main, so Lane Customer builds its frontend on top of it.
+- D10 (time zone): dates and hours sent by the customer are read in `Africa/Tunis`, computed in SQL (`(date + hour hours) AT TIME ZONE 'Africa/Tunis'`).
+- D11 (availability state): `reserved` = a blocking reservation overlaps the selected time. `running` = a blocking reservation covers now(). If both are true, `reserved` wins. Cancelled reservations never block. The availability endpoint returns no reservation ids and no customer data.
+- D12 (reservation body): the reservation body is strict. The customer id always comes from `res.locals.user.id`, never from the body. The money total is calculated in SQL, never in JavaScript. C-5 (group) only raises the `chair_ids` maximum.
 
 ## 10. Lanes and file ownership
 
@@ -208,15 +238,15 @@ Lane Staff: BT, branch staff/backoffice. Lane Customer: BA, branch customer/moni
 ### Lane Staff (manager and payment agent)
 Backend: routes/manager.ts, routes/payment.ts, and files `room.*`, `equipment.*`, `duration-option.*`, `payment-reservation.*` in schemas, models, services, controllers, routes, plus requests/rooms.http, equipment.http, duration-options.http, payment-*.http.
 Frontend: api/manager, api/payment, hooks/manager, hooks/payment, components/manager, components/payment, pages/manager, pages/payment, types/room.ts, equipment.ts, duration-option.ts, payment-*.ts.
-Tasks: S-1 DONE, S-2 change room dimensions, S-3 equipment API, S-4 manager UI rooms (edit form missing), S-5 manager UI equipment and dimensions, S-6 duration options and prices, S-7 reservations list with search, S-8 mark paid and unpaid.
+Tasks: S-1 DONE, S-2 DONE, S-3 API DONE, S-4 manager UI rooms (edit form missing), S-5 manager UI equipment and dimensions, S-6 duration options and prices, S-7 reservations list with search, S-8 mark paid and unpaid.
 
 ### Lane Customer (customer and monitoring agent)
 Backend: routes/customer.ts, routes/monitoring.ts, and files prefixed `customer-` or `monitoring-` in schemas, models, services, controllers, routes, plus requests/customer-*.http, monitoring-*.http.
 Frontend: api/customer, api/monitoring, hooks/customer, hooks/monitoring, components/customer (RoomMap lives here, monitoring reuses it), components/monitoring, pages/customer, pages/monitoring, types/customer-*.ts, monitoring-*.ts.
-Tasks: C-1 browse rooms, C-2 availability API, C-3 RoomMap, C-4 individual reservation, C-5 group reservation and double-booking errors, C-6 my reservations, C-7 cancel, C-8 monitoring API, C-9 monitoring UI.
+Tasks: C-1 browse rooms (backend DONE, frontend NEXT), C-2 availability API (DONE), C-3 RoomMap, C-4 individual reservation (backend DONE, frontend not started), C-5 group reservation and double-booking errors, C-6 my reservations, C-7 cancel, C-8 monitoring API, C-9 monitoring UI.
 
 ### Shared files (STOP B: stop and talk before changing)
-server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts, lib/auth-client.ts, config/env.ts, db/*, middleware/*, schemas/common.schema.ts, components/shared/*, schema.sql, seed.sql, README.md, CLAUDE.md, PROJECT_STATE.md,PRODUCT.md, DESIGN.md any package.json, any new npm package, any new top-level folder.
+server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts, lib/auth-client.ts, config/env.ts, db/*, middleware/*, schemas/common.schema.ts, components/shared/*, schema.sql, seed.sql, README.md, CLAUDE.md, PROJECT_STATE.md, PRODUCT.md, DESIGN.md, any package.json, any new npm package, any new top-level folder.
 
 ## 11. Conventions
 
@@ -225,8 +255,8 @@ server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts
 - Zod validates body, params and query on every backend route through `validate()`.
 - Backend checks the role on every protected route. Never trust the frontend only.
 - Customers see only their own reservations (filter by res.locals.user.id).
-- Git: work only on your own branch and in your own files. Each day: git pull origin main, then merge main into your branch. Pull request into main at each working milestone. Never commit .env, cookies.txt, curl.exe.
-- Windows tips: select the right parent folder before creating a file in VS Code; turn off `explorer.compactFolders` to drag folders; use `.http` files instead of curl.
+- Git: work only on your own branch and in your own files. Each day: git pull origin main, then merge main into your branch. Pull request into main at each working milestone. Never commit .env, cookies.txt, curl.exe, .vscode, or package-lock.json changes that are not part of the task.
+- Windows tips: select the right parent folder before creating a file in VS Code; turn off `explorer.compactFolders` to drag folders; use `.http` files instead of curl; use `npx.cmd` if PowerShell blocks `npx`.
 
 ## 12. Stop points
 
