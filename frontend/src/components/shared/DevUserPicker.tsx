@@ -16,10 +16,10 @@ export default function DevUserPicker({ onSelect }: Props) {
   }
 
   return (
-    <div style={{ border: "2px dashed orange", padding: 8, marginBottom: 16 }}>
-      <strong>DEV ONLY: quick login</strong>
+    <div className="dev-user-picker">
+      <strong className="dev-user-picker__title">DEV ONLY: quick login</strong>
       <div>
-        <select value={selected} onChange={(e) => handleChange(e.target.value)}>
+        <select className="field-control" value={selected} onChange={(e) => handleChange(e.target.value)}>
           <option value="">-- choose a test user --</option>
           {DEV_USERS.map((u) => (
             <option key={u.email} value={u.email}>
@@ -29,7 +29,7 @@ export default function DevUserPicker({ onSelect }: Props) {
         </select>
       </div>
       {user && (
-        <p>
+        <p className="dev-user-picker__details">
           Role: <strong>{user.role}</strong>
           <br />
           Email: {user.email}

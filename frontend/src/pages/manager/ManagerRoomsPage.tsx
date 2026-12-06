@@ -20,15 +20,15 @@ export default function ManagerRoomsPage() {
   }
 
   return (
-    <div>
-      <p>
+    <div className="page manager-rooms-page">
+      <p className="page-nav">
         <Link to="/manager">Back to dashboard</Link>
       </p>
       <h2>Rooms</h2>
 
-      {loading && <p>Loading...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {actionError && <p style={{ color: "red" }}>{actionError}</p>}
+      {loading && <p className="state-message state-message--loading">Loading...</p>}
+      {error && <p className="form-error form-error--global">{error}</p>}
+      {actionError && <p className="form-error form-error--global">{actionError}</p>}
 
       {!loading && !error && <RoomList rooms={rooms} onToggleActive={handleToggle} />}
 

@@ -28,7 +28,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: "40px auto" }}>
+    <div className="page auth-page">
       <h1>Login</h1>
       {import.meta.env.DEV && (
         <DevUserPicker
@@ -38,23 +38,23 @@ export default function LoginPage() {
           }}
         />
       )}
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label>Email</label>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <p className="form-field">
+          <label htmlFor="login-email">Email</label>
           <br />
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input id="login-email" aria-describedby={error ? "login-error" : undefined} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </p>
-        <p>
-          <label>Password</label>
+        <p className="form-field">
+          <label htmlFor="login-password">Password</label>
           <br />
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input id="login-password" aria-describedby={error ? "login-error" : undefined} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </p>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <button type="submit" disabled={loading}>
+        {error && <p id="login-error" className="form-error">{error}</p>}
+        <button className="button button--primary" type="submit" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </button>
       </form>
-      <p>
+      <p className="auth-switch">
         No account? <Link to="/register">Register</Link>
       </p>
     </div>

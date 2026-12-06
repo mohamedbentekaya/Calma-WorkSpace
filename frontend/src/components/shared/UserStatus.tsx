@@ -11,21 +11,21 @@ export default function UserStatus() {
   };
 
   if (isPending) {
-    return <p>Loading...</p>;
+    return <p className="user-status state-message state-message--loading">Loading...</p>;
   }
 
   if (!data) {
     return (
-      <p>
+      <p className="site-nav">
         <Link to="/login">Login</Link> | <Link to="/register">Register</Link>
       </p>
     );
   }
 
   return (
-    <p>
+    <p className="site-nav">
       Logged in as <strong>{data.user.name}</strong> ({data.user.role}){" "}
-      <button onClick={() => authClient.signOut()}>Logout</button>
+      <button className="button button--secondary" onClick={() => authClient.signOut()}>Logout</button>
       <Link to={dashboardPaths[data.user.role as string] ?? "/"}>My dashboard</Link>
     </p>
   );
