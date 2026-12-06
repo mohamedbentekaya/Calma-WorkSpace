@@ -45,6 +45,8 @@ app.use("/api/payment", requireAuth, requireRole("payment_agent"), paymentRouter
 app.use("/api/customer", requireAuth, requireRole("customer"), customerRouter);
 app.use("/api/monitoring", requireAuth, requireRole("monitoring_agent"), monitoringRouter);
 
+// Must be the LAST middleware, after all routes
+app.use(errorHandler);
 app.listen(env.port, () => {
   console.log(`API running on http://localhost:${env.port}`);
 });

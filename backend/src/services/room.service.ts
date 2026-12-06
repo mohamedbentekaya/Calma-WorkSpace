@@ -5,6 +5,7 @@ import { AppError } from "../lib/errors.js";
 import * as roomModel from "../models/room.model.js";
 import type {
   CreateRoomInput,
+  DimensionsInput,
   UpdateRoomInput,
 } from "../schemas/room.schema.js";
 
@@ -60,4 +61,54 @@ export async function setRoomStatus(id: string, isActive: boolean) {
   const room = await roomModel.setRoomActive(pool, id, isActive);
   if (!room) throw new AppError(404, "Room not found");
   return room;
+}
+
+// Change the grid size. Room and chairs change in ONE transaction.
+// Chair ids are kept. Chairs are deactivated, never deleted.
+export async function changeRoomDimensions(id: string, input: DimensionsInput) {
+  return withTransaction(async (client) => {
+    const current = await roomModel.lockRoomById(client, id);
+    if (!current) throw new AppError(404, "Room not found");
+
+    const rows = input.rows_count;
+    const cols = input.chairs_per_row;
+
+    // Same size: nothing to do
+    if (current.rows_count === rows && current.chairs_per_row === cols) {
+      return {
+        room: current,
+        summary: {
+          chairs_created: 0,
+          chairs_reactivated: 0,
+          chairs_deactivated: 0,
+          chairs_renumbered: 0,
+        },
+      };
+    }
+
+    // Refuse first, so nothing changes. The database trigger is the last protection.
+    const blocked = await roomModel.findBlockedChairNumbers(client, id, rows, cols);
+    if (blocked.length > 0) {
+      throw new AppError(
+        409,
+        `Cannot reduce the room. These chairs have current or future reservations: ${blocked.join(", ")}`
+      );
+    }
+
+    const deactivated = await roomModel.deactivateChairsOutsideGrid(client, id, rows, cols);
+    const renumbered = await roomModel.renumberActiveChairs(client, id, cols);
+    const reactivated = await roomModel.reactivateChairsInsideGrid(client, id, rows, cols);
+    const created = await roomModel.insertMissingChairs(client, id, rows, cols);
+    const room = await roomModel.updateRoomDimensions(client, id, rows, cols);
+
+    return {
+      room,
+      summary: {
+        chairs_created: created,
+        chairs_reactivated: reactivated,
+        chairs_deactivated: deactivated,
+        chairs_renumbered: renumbered,
+      },
+    };
+  });
 }

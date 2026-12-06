@@ -6,38 +6,49 @@ type Props = {
 };
 
 export default function RoomList({ rooms, onToggleActive }: Props) {
-  if (rooms.length === 0) return <p>No rooms yet.</p>;
+  if (rooms.length === 0) return <p className="empty-state">No rooms yet.</p>;
 
   return (
-    <table border={1} cellPadding={6}>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Grid</th>
-          <th>Capacity</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {rooms.map((room) => (
-          <tr key={room.id}>
-            <td>{room.name}</td>
-            <td>{room.room_type}</td>
-            <td>
-              {room.rows_count} x {room.chairs_per_row}
-            </td>
-            <td>{room.capacity}</td>
-            <td>{room.is_active ? "Active" : "Inactive"}</td>
-            <td>
-              <button onClick={() => onToggleActive(room)}>
-                {room.is_active ? "Deactivate" : "Activate"}
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="room-list">
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Grid</th>
+              <th>Capacity</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rooms.map((room) => (
+              <tr key={room.id} className={!room.is_active ? "is-inactive" : undefined}>
+                <td className="room-list__name">{room.name}</td>
+                <td data-label="Type">{room.room_type}</td>
+                <td className="room-list__numeric" data-label="Grid">
+                  {room.rows_count} x {room.chairs_per_row}
+                </td>
+                <td className="room-list__numeric" data-label="Capacity">{room.capacity}</td>
+                <td className="room-list__status" data-label="Status">
+                  <span className={`badge ${room.is_active ? "badge--active" : "badge--inactive"}`}>
+                    {room.is_active ? "Active" : "Inactive"}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    className="button button--secondary room-list__action"
+                    onClick={() => onToggleActive(room)}
+                  >
+                    {room.is_active ? "Deactivate" : "Activate"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

@@ -29,7 +29,14 @@ export const updateRoomBody = z
 
 export const roomStatusBody = z.object({ is_active: z.boolean() });
 
+// Same limits as createRoomBody. strictObject: extra fields give 400.
+export const dimensionsBody = z.strictObject({
+  rows_count: z.number().int().min(1).max(20),
+  chairs_per_row: z.number().int().min(1).max(20),
+});
+
 export type ListRoomsQuery = z.infer<typeof listRoomsQuery>;
 export type CreateRoomInput = z.infer<typeof createRoomBody>;
 export type UpdateRoomInput = z.infer<typeof updateRoomBody>;
 export type RoomStatusInput = z.infer<typeof roomStatusBody>;
+export type DimensionsInput = z.infer<typeof dimensionsBody>;
