@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:3000
+
+### 1. Login as manager (run this first, it saves the cookie)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 2. List rooms (expect 200, 4 rooms)
+GET {{baseUrl}}/api/manager/rooms
+
+### 3. List inactive rooms (expect 200, only Closed Room)
+GET {{baseUrl}}/api/manager/rooms?is_active=false
+
+### 4. Bad query (expect 400)
+GET {{baseUrl}}/api/manager/rooms?is_active=maybe
+
+### 5. Create room (expect 201, capacity 4; run twice: second time 409)
+# @name createRoom
+POST {{baseUrl}}/api/manager/rooms
+Content-Type: application/json
+
+{ "name": "Test Room", "room_type": "study", "rows_count": 2, "chairs_per_row": 2 }
+
+### 6. Bad body (expect 400 with details)
+POST {{baseUrl}}/api/manager/rooms
+Content-Type: application/json
+
+{ "name": "", "room_type": "study", "rows_count": 0, "chairs_per_row": 2 }
+
+### 7. Get the room made in step 5 (expect 200)
+GET {{baseUrl}}/api/manager/rooms/{{createRoom.response.body.id}}
+
+### 8. Update description (expect 200)
+PATCH {{baseUrl}}/api/manager/rooms/{{createRoom.response.body.id}}
+Content-Type: application/json
+
+{ "description": "Updated text" }
+
+### 9. Update with rows_count (expect 400, dimension change is S-2)
+PATCH {{baseUrl}}/api/manager/rooms/{{createRoom.response.body.id}}
+Content-Type: application/json
+
+{ "rows_count": 5 }
+
+### 10. Deactivate (expect is_active false)
+PATCH {{baseUrl}}/api/manager/rooms/{{createRoom.response.body.id}}/status
+Content-Type: application/json
+
+{ "is_active": false }
+
+### 11. Unknown id (expect 404)
+GET {{baseUrl}}/api/manager/rooms/00000000-0000-0000-0000-0000000000ff
+
+### 12. Bad id (expect 400)
+GET {{baseUrl}}/api/manager/rooms/abc
+
+### 13. Security: login as student, then run step 2 again (expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }

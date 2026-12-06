@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { auth } from "./lib/auth.js";
 import { requireAuth, requireRole } from "./middleware/auth.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 import managerRouter from "./routes/manager.js";
 import paymentRouter from "./routes/payment.js";
 import customerRouter from "./routes/customer.js";

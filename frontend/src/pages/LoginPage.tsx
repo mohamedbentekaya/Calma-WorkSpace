@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../lib/auth-client";
-import DevUserPicker from "../components/DevUserPicker";
+import DevUserPicker from "../components/shared/DevUserPicker";
 
 export default function LoginPage() {
   const navigate = useNavigate();

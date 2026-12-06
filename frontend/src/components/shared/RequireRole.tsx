@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { authClient } from "../lib/auth-client";
+import { authClient } from "../../lib/auth-client";
 
 type Props = {
   roles: string[];

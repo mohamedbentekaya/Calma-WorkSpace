@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { authClient } from "../lib/auth-client";
+import { authClient } from "../../lib/auth-client";
 
 export default function UserStatus() {
   const { data, isPending } = authClient.useSession();

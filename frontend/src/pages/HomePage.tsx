@@ -1,4 +1,4 @@
-import UserStatus from "../components/UserStatus";
+import UserStatus from "../components/shared/UserStatus";
 
 export default function HomePage() {
   return (
