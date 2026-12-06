@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { LuArrowLeft, LuDoorOpen } from "react-icons/lu";
+import PageHeader from "../../components/shared/PageHeader";
 import { authClient } from "../../lib/auth-client";
 
 export default function ManagerDashboardPage() {
@@ -6,18 +8,22 @@ export default function ManagerDashboardPage() {
 
   return (
     <div className="page dashboard-page">
-      <h1>Manager Dashboard</h1>
-      <p>Welcome, {session?.user.name}</p>
-
-      <ul className="dashboard-links">
-        <li>
-          <Link to="/manager/rooms">Rooms</Link>
-        </li>
-        <li>Equipment (coming later)</li>
-      </ul>
-
+      <PageHeader title="Manager Dashboard" description={<>Welcome, {session?.user.name}</>} />
+      <div className="dashboard-tiles">
+        <Link className="action-tile" to="/manager/rooms">
+          <h2>
+            <LuDoorOpen className="ui-icon" aria-hidden="true" focusable="false" />
+            Rooms
+          </h2>
+          <p>Manage rooms and chair capacity.</p>
+        </Link>
+      </div>
+      <p className="dashboard-note">More tools are coming.</p>
       <p className="page-nav">
-        <Link to="/">Back to home</Link>
+        <Link className="back-link" to="/">
+          <LuArrowLeft className="ui-icon" aria-hidden="true" focusable="false" />
+          Back to home
+        </Link>
       </p>
     </div>
   );
