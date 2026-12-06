@@ -15,8 +15,13 @@ Update this file when a shared decision changes (STOP B rules apply).
   - S-2 Change room dimensions API: DONE (tested with `backend/requests/room-dimensions.http`). The dimension form in the UI is part of S-5.
   - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
   - NEXT: UI restyle with Impeccable, then S-3 frontend.
-- Lane Customer (BA): NOT started. Starts from main after the refactor merge. First task: C-1.
-
+  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
+  - UI restyle: DONE for colors (UI-1) and for the app frame, home page and dashboard template (UI-2). Manager rooms page restyle is NEXT. After it, a PR into main.
+  - NEXT after the restyle: S-3 frontend (equipment UI).
+  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
+  - UI restyle: DONE for colors (UI-1) and for the app frame, home page and dashboard template (UI-2). Manager rooms page restyle is NEXT. After it, a PR into main.
+  - NEXT after the restyle: S-3 frontend (equipment UI).
+- Lane Customer (BA): STARTED. First task: C-1 backend (browse rooms API). The C-1 frontend waits for the design merge into main (D9).
 ## 2. Stack
 
 - Backend: Node, Express 5.3.0, TypeScript, ESM, pg, Better Auth 1.7.29, Zod 4.6.7, dotenv, cors.
@@ -155,6 +160,9 @@ frontend/src/
     pages/manager/ManagerDashboardPage.tsx, ManagerRoomsPage.tsx, ManagerRoutes.tsx
     pages/customer, pages/payment, pages/monitoring (dashboard + routes only)
     pages/HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
+    frontend/src/components/shared/AppShell.tsx, PageHeader.tsx
+    backend/src/models/equipment.model.ts, services/equipment.service.ts, controllers/equipment.controller.ts, routes/equipment.routes.ts, schemas/equipment.schema.ts
+    backend/requests/equipment.http, room-dimensions.http
 ```
 
 Reusable helpers:
