@@ -1,0 +1,55 @@
+# Run database/seed.sql before this file.
+# Run requests in order. The login requests in 1, 4, 6, and 10 must run before the requests using those sessions.
+
+@baseUrl = http://localhost:3000
+
+### 1. Login as student first (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 2. List active rooms (expect 200, 3 rooms sorted by name; no Closed Room)
+# @name rooms
+GET {{baseUrl}}/api/customer/rooms
+
+### 3. Get Quiet Room (expect 200, 3 equipment and 3 active duration options; 60-minute price_per_chair is "2.500")
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}
+
+### 4. Login as manager before looking up the inactive room (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 5. Find Closed Room's id as manager (expect 200, only Closed Room)
+# @name closedRooms
+GET {{baseUrl}}/api/manager/rooms?is_active=false
+
+### 6. Login as student again before customer room checks (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 7. Get inactive Closed Room as student (expect 404, Room not found)
+GET {{baseUrl}}/api/customer/rooms/{{closedRooms.response.body.$[0].id}}
+
+### 8. Get unknown room as student (expect 404, Room not found)
+GET {{baseUrl}}/api/customer/rooms/00000000-0000-0000-0000-0000000000ff
+
+### 9. Get room with bad id as student (expect 400)
+GET {{baseUrl}}/api/customer/rooms/abc
+
+### 10. Login as manager before the wrong-role check (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 11. List customer rooms as manager (expect 403)
+GET {{baseUrl}}/api/customer/rooms
