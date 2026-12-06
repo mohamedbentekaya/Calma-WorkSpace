@@ -12,7 +12,8 @@ Update this file when a shared decision changes (STOP B rules apply).
 - Lane Staff (BT):
   - S-1 Rooms API: DONE (it is the reference slice, tested with `backend/requests/rooms.http`).
   - S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
-  - NEXT: S-2 change room dimensions.
+  - S-2 Change room dimensions API: DONE (tested with `backend/requests/room-dimensions.http`). The dimension form in the UI is part of S-5.
+  - NEXT: S-3 equipment API.
 - Lane Customer (BA): NOT started. Starts from main after the refactor merge. First task: C-1.
 
 ## 2. Stack
