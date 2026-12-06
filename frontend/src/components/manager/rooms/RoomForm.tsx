@@ -78,9 +78,9 @@ export default function RoomForm({ onSubmit }: Props) {
         {saving ? "Saving..." : "Create room"}
       </button>
 
-      {error && <p id={errorId} className="form-error">{error}</p>}
+      {error && <p id={errorId} className="form-error form-error--global">{error}</p>}
       {details.length > 0 && (
-        <ul className="form-error-list">
+        <ul className="form-error-list form-error--global">
           {details.map((d, i) => (
             <li key={i}>
               {d.field}: {d.message}
