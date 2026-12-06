@@ -13,7 +13,8 @@ Update this file when a shared decision changes (STOP B rules apply).
   - S-1 Rooms API: DONE (it is the reference slice, tested with `backend/requests/rooms.http`).
   - S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
   - S-2 Change room dimensions API: DONE (tested with `backend/requests/room-dimensions.http`). The dimension form in the UI is part of S-5.
-  - NEXT: S-3 equipment API.
+  - S-3 Equipment API: DONE (tested with `backend/requests/equipment.http`, written by Copilot, reviewed by Claude).
+  - NEXT: UI restyle with Impeccable, then S-3 frontend.
 - Lane Customer (BA): NOT started. Starts from main after the refactor merge. First task: C-1.
 
 ## 2. Stack
@@ -190,6 +191,7 @@ Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (a
 - D6: no new libraries for the MVP (no axios, no TanStack Query, no ORM).
 - D7: backend tests are `.http` files (REST Client), not curl.
 - D8: `z.guid()` for ids, because seed ids are not strict UUIDs.
+- D9: styling starts now (not at STOP E). Design guide: PRODUCT.md, DESIGN.md, Impeccable skill in Copilot. BT restyles the existing UI first and merges it into main. Lane Customer builds its frontend only after that merge.
 
 ## 10. Lanes and file ownership
 
@@ -206,7 +208,7 @@ Frontend: api/customer, api/monitoring, hooks/customer, hooks/monitoring, compon
 Tasks: C-1 browse rooms, C-2 availability API, C-3 RoomMap, C-4 individual reservation, C-5 group reservation and double-booking errors, C-6 my reservations, C-7 cancel, C-8 monitoring API, C-9 monitoring UI.
 
 ### Shared files (STOP B: stop and talk before changing)
-server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts, lib/auth-client.ts, config/env.ts, db/*, middleware/*, schemas/common.schema.ts, components/shared/*, schema.sql, seed.sql, README.md, CLAUDE.md, PROJECT_STATE.md, any package.json, any new npm package, any new top-level folder.
+server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts, lib/auth-client.ts, config/env.ts, db/*, middleware/*, schemas/common.schema.ts, components/shared/*, schema.sql, seed.sql, README.md, CLAUDE.md, PROJECT_STATE.md,PRODUCT.md, DESIGN.md any package.json, any new npm package, any new top-level folder.
 
 ## 11. Conventions
 
@@ -224,4 +226,4 @@ server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts
 - STOP B: change to a shared file, a new npm package or a new top-level folder.
 - STOP C: a task needs something the other lane builds.
 - STOP D: both lanes done. Merge both branches and test the full flow.
-- STOP E: final polish together (styling, README, cleanup).
+- STOP E: final polish together (README, cleanup, last design pass).
