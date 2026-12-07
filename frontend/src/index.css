@@ -1602,3 +1602,136 @@ a.button--danger:active {
     font-size: var(--text-xs);
   }
 }
+
+.payment-reservations-page > .page-header {
+  margin-bottom: var(--space-6);
+}
+
+.payment-reservation-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 18rem));
+  gap: var(--space-4);
+  align-items: end;
+  margin-bottom: var(--space-6);
+}
+
+.payment-reservation-filters .form-field {
+  margin-bottom: 0;
+}
+
+.payment-reservation-filters__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.payment-reservation-list .data-table th,
+.payment-reservation-list .data-table td {
+  white-space: normal;
+}
+
+.payment-reservation-list__customer {
+  min-width: 12rem;
+}
+
+.payment-reservation-list__customer strong,
+.payment-reservation-list__customer span {
+  display: block;
+}
+
+.payment-reservation-list__customer span {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.payment-reservation-list__date,
+.payment-reservation-list__total,
+.payment-reservation-list__chairs {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge--neutral {
+  border-color: var(--color-border);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+.badge--neutral::before {
+  background: var(--color-primary);
+}
+
+@media (max-width: 40rem) {
+  .payment-reservation-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .payment-reservation-filters__actions {
+    grid-column: auto;
+  }
+
+  .payment-reservation-list .data-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .payment-reservation-list .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .payment-reservation-list .data-table tbody {
+    display: grid;
+  }
+
+  .payment-reservation-list .data-table tbody tr {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .payment-reservation-list .data-table tbody tr:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .payment-reservation-list .data-table td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 0;
+  }
+
+  .payment-reservation-list .data-table td::before {
+    color: var(--color-text-muted);
+    content: attr(data-label);
+    font-size: var(--text-xs);
+    font-weight: 650;
+  }
+
+  .payment-reservation-list .data-table td.payment-reservation-list__customer {
+    display: block;
+    padding-block: var(--space-2) var(--space-3);
+  }
+
+  .payment-reservation-list .data-table td.payment-reservation-list__customer::before {
+    display: none;
+  }
+
+  .payment-reservation-list__customer strong {
+    font-size: var(--text-lg);
+  }
+
+  .payment-reservation-list__date,
+  .payment-reservation-list__total,
+  .payment-reservation-list__chairs {
+    white-space: normal;
+  }
+}
