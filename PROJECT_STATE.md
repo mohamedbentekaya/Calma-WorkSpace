@@ -19,8 +19,8 @@ Update this file when a shared decision changes (STOP B rules apply).
 - S-3 Equipment UI: DONE (list, create, rename, delete at /manager/equipment).
 - S-5b-1 Room equipment checkboxes: DONE (page /manager/rooms/:id/equipment).
 - S-5b-2 Room dimensions form: DONE (page /manager/rooms/:id/dimensions, shows the change summary).
-- S-6 Duration options API: DONE backend (duration-options.http). Frontend NEXT.
-- NEXT: S-6 frontend, S-7, S-8.
+- S-6 Duration options API: DONE (API and UI) (duration-options.http).
+- NEXT: S-7, S-8.
 - BT: update these lines if you finished another task.
 
 ### Lane Customer (BA)
