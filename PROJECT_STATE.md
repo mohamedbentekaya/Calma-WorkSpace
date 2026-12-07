@@ -21,7 +21,8 @@ Update this file when a shared decision changes (STOP B rules apply).
 - S-5b-2 Room dimensions form: DONE (page /manager/rooms/:id/dimensions, shows the change summary).
 - S-6 Duration options and prices: DONE (API and UI) (duration-options.http).
 - S-7 Reservations list: DONE (API and UI, read only) (`payment-reservations.http`).
-- NEXT: S-8 mark paid and unpaid.
+- S-8 Mark paid and unpaid: DONE (API and UI) (`payment-reservation-status.http`).
+- NEXT: Lane Staff finished. Waiting for STOP D.
 - BT: update these lines if you finished another task.
 
 ### Lane Customer (BA)
@@ -227,7 +228,9 @@ Equipment (S-3), tested in `backend/requests/equipment.http`:
 | POST | /rooms/:id/duration-options | create an option with `{ duration_minutes, price_per_chair }`; 201, 404 if room is unknown, 409 for duplicate active duration |
 | PATCH | /duration-options/:id | update `{ price_per_chair }`; 404 if option is unknown |
 | PATCH | /duration-options/:id/status | update `{ is_active }`; 404 if option is unknown, 409 if reactivation duplicates an active duration |
-| GET | /reservations | list reservations, optional `?customer_name=...` and `?date=YYYY-MM-DD`, sorted by start time descending; read only |
+| GET | /reservations?customer_name=&date= | list reservations, optional customer name and date filters; sorted by start time descending; read only |
+| PATCH | /reservations/:id/payment | set the reservation payment status |
+| GET | /ping | payment API health check |
 
 ### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`
 
@@ -265,7 +268,7 @@ Lane Staff: BT, branch staff/backoffice. Lane Customer: BA, branch customer/moni
 ### Lane Staff (manager and payment agent)
 Backend: routes/manager.ts, routes/payment.ts, and files `room.*`, `equipment.*`, `duration-option.*`, `payment-reservation.*` in schemas, models, services, controllers, routes, plus requests/rooms.http, equipment.http, duration-options.http, payment-*.http.
 Frontend: api/manager, api/payment, hooks/manager, hooks/payment, components/manager, components/payment, pages/manager, pages/payment, types/room.ts, equipment.ts, duration-option.ts, payment-*.ts.
-Tasks: S-1 DONE, S-2 DONE, S-3 DONE (API and UI), S-4 manager UI rooms (edit form missing), S-5 DONE (equipment links and dimensions UI), S-6 DONE (API and UI), S-7 DONE (API and UI, read only), NEXT S-8 mark paid and unpaid.
+Tasks: S-1 DONE, S-2 DONE, S-3 DONE (API and UI), S-4 DONE (edit mode inside RoomForm), S-5 DONE (equipment links and dimensions UI), S-6 DONE (API and UI), S-7 DONE (API and UI, read only), S-8 DONE (API and UI). Lane Staff finished. Waiting for STOP D.
 
 ### Lane Customer (customer and monitoring agent)
 Backend: routes/customer.ts, routes/monitoring.ts, and files prefixed `customer-` or `monitoring-` in schemas, models, services, controllers, routes, plus requests/customer-*.http, monitoring-*.http.
