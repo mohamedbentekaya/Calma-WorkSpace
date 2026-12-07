@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowLeft, LuDoorOpen } from "react-icons/lu";
+import { LuArrowLeft, LuDoorOpen, LuPackage } from "react-icons/lu";
 import PageHeader from "../../components/shared/PageHeader";
 import { authClient } from "../../lib/auth-client";
 
@@ -16,6 +16,13 @@ export default function ManagerDashboardPage() {
             Rooms
           </h2>
           <p>Manage rooms and chair capacity.</p>
+        </Link>
+        <Link className="action-tile" to="/manager/equipment">
+          <h2>
+            <LuPackage className="ui-icon" aria-hidden="true" focusable="false" />
+            Equipment
+          </h2>
+          <p>Manage room equipment.</p>
         </Link>
       </div>
       <p className="dashboard-note">More tools are coming.</p>

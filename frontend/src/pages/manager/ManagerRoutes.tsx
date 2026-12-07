@@ -1,6 +1,7 @@
 import { Routes, Route, Outlet } from "react-router-dom";
 import AppShell from "../../components/shared/AppShell";
 import ManagerDashboardPage from "./ManagerDashboardPage";
+import ManagerEquipmentPage from "./ManagerEquipmentPage";
 import ManagerRoomsPage from "./ManagerRoomsPage";
 
 export default function ManagerRoutes() {
@@ -9,6 +10,7 @@ export default function ManagerRoutes() {
       <Route element={<AppShell role="manager"><Outlet /></AppShell>}>
         <Route index element={<ManagerDashboardPage />} />
         <Route path="rooms" element={<ManagerRoomsPage />} />
+        <Route path="equipment" element={<ManagerEquipmentPage />} />
       </Route>
       {/* Lane Staff adds manager pages here */}
     </Routes>

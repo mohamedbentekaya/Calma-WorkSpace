@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { LuDoorOpen, LuLayoutDashboard, LuLogIn, LuUserPlus } from "react-icons/lu";
+import { LuDoorOpen, LuLayoutDashboard, LuLogIn, LuPackage, LuUserPlus } from "react-icons/lu";
 import { authClient } from "../../lib/auth-client";
 import UserStatus from "./UserStatus";
 
@@ -23,6 +23,11 @@ const roleNavigation: Record<AppRole, NavigationItem[]> = {
       label: "Rooms",
       to: "/manager/rooms",
       icon: <LuDoorOpen className="ui-icon" aria-hidden="true" focusable="false" />,
+    },
+    {
+      label: "Equipment",
+      to: "/manager/equipment",
+      icon: <LuPackage className="ui-icon" aria-hidden="true" focusable="false" />,
     },
   ],
   payment: [
