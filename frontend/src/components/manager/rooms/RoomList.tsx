@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { Room } from "../../../types/room";
 
 type Props = {
@@ -43,6 +44,13 @@ export default function RoomList({ rooms, onToggleActive }: Props) {
                   >
                     {room.is_active ? "Deactivate" : "Activate"}
                   </button>
+                  <Link
+                    className="button button--secondary room-list__action"
+                    to={`/manager/rooms/${room.id}/equipment`}
+                    aria-label={`Manage equipment for ${room.name}`}
+                  >
+                    Equipment
+                  </Link>
                 </td>
               </tr>
             ))}
