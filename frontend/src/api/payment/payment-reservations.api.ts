@@ -1,6 +1,7 @@
 // API = one function per endpoint. Only http(), no state, no JSX.
 import { http } from "../../lib/http";
 import type {
+  PaymentStatus,
   PaymentReservation,
   PaymentReservationFilters,
 } from "../../types/payment-reservation";
@@ -22,4 +23,14 @@ export function getReservations(filters: PaymentReservationFilters = {
   return http<PaymentReservation[]>(
     `/api/payment/reservations${query ? `?${query}` : ""}`,
   );
+}
+
+export function setReservationPayment(
+  id: string,
+  paymentStatus: PaymentStatus,
+) {
+  return http<PaymentReservation>(`/api/payment/reservations/${id}/payment`, {
+    method: "PATCH",
+    body: { payment_status: paymentStatus },
+  });
 }

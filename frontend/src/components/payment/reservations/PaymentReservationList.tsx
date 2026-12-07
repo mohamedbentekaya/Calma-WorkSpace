@@ -1,7 +1,15 @@
-import type { PaymentReservation } from "../../../types/payment-reservation";
+import type {
+  PaymentReservation,
+  PaymentStatus,
+} from "../../../types/payment-reservation";
 
 type Props = {
   reservations: PaymentReservation[];
+  onChangePayment: (
+    reservation: PaymentReservation,
+    paymentStatus: PaymentStatus,
+  ) => Promise<void>;
+  busyId: string | null;
 };
 
 function formatDateAndTime(startTime: string, endTime: string) {
@@ -41,6 +49,8 @@ function statusText(status: PaymentReservation["effective_status"]) {
 
 export default function PaymentReservationList({
   reservations,
+  onChangePayment,
+  busyId,
 }: Props) {
   if (reservations.length === 0) {
     return <p className="empty-state">No reservations found.</p>;
@@ -59,6 +69,7 @@ export default function PaymentReservationList({
               <th scope="col">Total</th>
               <th scope="col">Status</th>
               <th scope="col">Payment</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -113,6 +124,40 @@ export default function PaymentReservationList({
                   <span className="badge badge--neutral">
                     {reservation.payment_status === "paid" ? "Paid" : "Unpaid"}
                   </span>
+                </td>
+                <td data-label="Actions">
+                  {reservation.effective_status === "cancelled" ? (
+                    "Cancelled, cannot change"
+                  ) : (
+                    <button
+                      className={`button ${
+                        reservation.payment_status === "paid"
+                          ? "button--secondary"
+                          : "button--primary"
+                      }`}
+                      type="button"
+                      disabled={busyId === reservation.id}
+                      aria-label={`Mark ${
+                        reservation.payment_status === "paid"
+                          ? "unpaid"
+                          : "paid"
+                      } for ${reservation.customer_name}`}
+                      onClick={() =>
+                        void onChangePayment(
+                          reservation,
+                          reservation.payment_status === "paid"
+                            ? "unpaid"
+                            : "paid",
+                        )
+                      }
+                    >
+                      {busyId === reservation.id
+                        ? "Saving..."
+                        : reservation.payment_status === "paid"
+                          ? "Mark unpaid"
+                          : "Mark paid"}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
