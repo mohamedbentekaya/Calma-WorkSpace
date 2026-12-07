@@ -1,4 +1,4 @@
-import { LuArmchair } from "react-icons/lu";
+import { LuArmchair, LuCheck, LuClock, LuX } from "react-icons/lu";
 import type { AvailabilityChair, ChairState } from "../../../types/customer-availability";
 import RoomMapLegend from "./RoomMapLegend";
 import "./room-map.css";
@@ -7,18 +7,47 @@ type Props = {
   chairs: AvailabilityChair[];
   rowsCount: number;
   chairsPerRow: number;
+  selectedChairId?: string | null;
+  onSelectChair?: (chair: AvailabilityChair) => void;
 };
 
 const stateLabels: Record<ChairState, string> = {
-  available: "empty",
+  available: "Available",
   reserved: "Reserved",
-  running: "in use",
+  running: "Running now",
 };
 
-export default function RoomMap({ chairs, rowsCount, chairsPerRow }: Props) {
+function ChairStateIcon({ state }: { state: ChairState }) {
+  if (state === "available") {
+    return <LuCheck className="ui-icon" aria-hidden="true" focusable="false" />;
+  }
+  if (state === "reserved") {
+    return <LuX className="ui-icon" aria-hidden="true" focusable="false" />;
+  }
+  return <LuClock className="ui-icon" aria-hidden="true" focusable="false" />;
+}
+
+export default function RoomMap({
+  chairs,
+  rowsCount,
+  chairsPerRow,
+  selectedChairId = null,
+  onSelectChair,
+}: Props) {
+  const counts = chairs.reduce(
+    (total, chair) => {
+      total[chair.state] += 1;
+      return total;
+    },
+    { available: 0, reserved: 0, running: 0 }
+  );
+
   return (
     <section className="room-map__panel" aria-label="Room map">
-      <h2 className="room-map__title">Example of the customer room map</h2>
+      <h2 className="room-map__title">Room map</h2>
+      <p className="room-map__counts">
+        {counts.available} available, {counts.reserved} reserved, {counts.running} running now
+      </p>
       <RoomMapLegend />
       <div className="room-map__scroll">
         <div
@@ -28,31 +57,67 @@ export default function RoomMap({ chairs, rowsCount, chairsPerRow }: Props) {
             gridTemplateRows: `repeat(${rowsCount}, minmax(3.5rem, auto))`,
           }}
         >
-          {chairs.map((chair) => (
-            <div
-              key={chair.id}
-              className={`room-map__chair room-map__chair--${chair.state}`}
-              style={{
-                gridRow: chair.row_number,
-                gridColumn: chair.column_number,
-              }}
-              role="img"
-              aria-label={`Chair ${chair.chair_number}, ${stateLabels[chair.state]}`}
-            >
-              <LuArmchair
-                className="ui-icon"
-                aria-hidden="true"
-                focusable="false"
-              />
-              <span className="room-map__chair-number">{chair.chair_number}</span>
-            </div>
-          ))}
+          {chairs.map((chair) => {
+            const selected =
+              chair.state === "available" && chair.id === selectedChairId;
+            const selectable = chair.state === "available" && onSelectChair !== undefined;
+            const className = [
+              "room-map__chair",
+              `room-map__chair--${chair.state}`,
+              selectable && "room-map__chair-button",
+              selected && "room-map__chair--selected",
+            ]
+              .filter(Boolean)
+              .join(" ");
+            const style = {
+              gridRow: chair.row_number,
+              gridColumn: chair.column_number,
+            };
+            const stateLabel = stateLabels[chair.state];
+            const chairContents = (
+              <>
+                <ChairStateIcon state={chair.state} />
+                <span className="room-map__chair-number">{chair.chair_number}</span>
+                <span className="room-map__chair-state">
+                  {selected ? "Selected" : stateLabel}
+                </span>
+              </>
+            );
+
+            if (selectable) {
+              return (
+                <button
+                  key={chair.id}
+                  type="button"
+                  className={className}
+                  style={style}
+                  aria-pressed={selected}
+                  aria-label={
+                    selected
+                      ? `Chair ${chair.chair_number}, available, selected`
+                      : `Chair ${chair.chair_number}, available, select`
+                  }
+                  onClick={() => onSelectChair(chair)}
+                >
+                  {chairContents}
+                </button>
+              );
+            }
+
+            return (
+              <div
+                key={chair.id}
+                className={className}
+                style={style}
+                role="img"
+                aria-label={`Chair ${chair.chair_number}, ${stateLabel.toLowerCase()}`}
+              >
+                {chairContents}
+              </div>
+            );
+          })}
         </div>
       </div>
-      <p className="room-map__note">
-        Illustrative layout only. Actual chair positions and number of chairs are configured by the
-        manager.
-      </p>
     </section>
   );
 }
