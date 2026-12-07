@@ -154,6 +154,8 @@ Do not add libraries (no axios, no TanStack Query, no ORM) without a real requir
 Calma-WorkSpace/
 ├── backend/
 │   ├── requests/                 .http test files (REST Client)
+│   │   ├── equipment.http
+│   │   ├── room-dimensions.http
 │   │   └── rooms.http
 │   ├── src/
 │   │   ├── config/env.ts
@@ -169,18 +171,23 @@ Calma-WorkSpace/
 │   │   │   └── errorHandler.ts   the only place that sends errors
 │   │   ├── schemas/              Zod only
 │   │   │   ├── common.schema.ts
+│   │   │   ├── equipment.schema.ts
 │   │   │   └── room.schema.ts
 │   │   ├── models/               SQL only
+│   │   │   ├── equipment.model.ts
 │   │   │   └── room.model.ts
 │   │   ├── services/             business rules
+│   │   │   ├── equipment.service.ts
 │   │   │   └── room.service.ts
 │   │   ├── controllers/          req -> service -> res
+│   │   │   ├── equipment.controller.ts
 │   │   │   └── room.controller.ts
 │   │   ├── routes/
-│   │   │   ├── manager.ts        role routers (mounted in server.ts)
-│   │   │   ├── payment.ts
 │   │   │   ├── customer.ts
+│   │   │   ├── equipment.routes.ts
+│   │   │   ├── manager.ts        role routers (mounted in server.ts)
 │   │   │   ├── monitoring.ts
+│   │   │   ├── payment.ts
 │   │   │   └── rooms.routes.ts   resource router (mounted by manager.ts)
 │   │   ├── scripts/seed-users.ts
 │   │   └── server.ts
@@ -189,29 +196,44 @@ Calma-WorkSpace/
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                  fetch calls only, one folder per role
-│   │   │   └── manager/rooms.api.ts
+│   │   │   └── manager/
+│   │   │       ├── equipment.api.ts
+│   │   │       ├── room-dimensions.api.ts
+│   │   │       ├── room-equipment.api.ts
+│   │   │       └── rooms.api.ts
 │   │   ├── hooks/                state, loading, error, actions
-│   │   │   └── manager/useRooms.ts
+│   │   │   └── manager/
+│   │   │       ├── useEquipment.ts
+│   │   │       ├── useRoomDimensions.ts
+│   │   │       ├── useRoomEquipment.ts
+│   │   │       └── useRooms.ts
 │   │   ├── types/                shapes of backend data
+│   │   │   ├── equipment.ts
+│   │   │   ├── room-dimensions.ts
 │   │   │   └── room.ts
 │   │   ├── lib/
 │   │   │   ├── auth-client.ts
 │   │   │   ├── dev-users.ts
 │   │   │   └── http.ts           fetch wrapper + ApiError
 │   │   ├── components/
-│   │   │   ├── shared/           RequireRole, UserStatus, DevUserPicker
-│   │   │   └── manager/rooms/    RoomList.tsx, RoomForm.tsx
+│   │   │   ├── shared/           AppShell, PageHeader, DevUserPicker, RequireRole, UserStatus
+│   │   │   └── manager/
+│   │   │       ├── equipment/    EquipmentForm.tsx, EquipmentList.tsx, RoomEquipmentForm.tsx
+│   │   │       └── rooms/         RoomDimensionsForm.tsx, RoomForm.tsx, RoomList.tsx
 │   │   ├── pages/
-│   │   │   ├── manager/          ManagerRoutes.tsx, ManagerDashboardPage.tsx, ManagerRoomsPage.tsx
-│   │   │   ├── payment/
-│   │   │   ├── customer/
-│   │   │   ├── monitoring/
+│   │   │   ├── manager/          ManagerRoutes.tsx, ManagerDashboardPage.tsx, ManagerRoomsPage.tsx,
+│   │   │   │                     ManagerEquipmentPage.tsx, ManagerRoomEquipmentPage.tsx,
+│   │   │   │                     ManagerRoomDimensionsPage.tsx
+│   │   │   ├── payment/          PaymentDashboardPage.tsx, PaymentRoutes.tsx
+│   │   │   ├── customer/         CustomerDashboardPage.tsx, CustomerRoutes.tsx
+│   │   │   ├── monitoring/       MonitoringDashboardPage.tsx, MonitoringRoutes.tsx
 │   │   │   └── HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
 │   │   ├── App.tsx, main.tsx, index.css
 │   ├── .env.example, package.json, tsconfig.json, vite.config.ts
+│   ├── index.html
 │
 ├── database/schema.sql, seed.sql
-├── README.md, CLAUDE.md, PROJECT_STATE.md, .gitignore
+├── CLAUDE.md, DESIGN.md, PRODUCT.md, PROJECT_STATE.md, .gitignore
 ```
 
 ### Naming rules
