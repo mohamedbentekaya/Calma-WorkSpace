@@ -1,5 +1,5 @@
 // PAGE = call one hook, place the components. No fetch here.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useRooms } from "../../hooks/manager/useRooms";
 import RoomList from "../../components/manager/rooms/RoomList";
@@ -8,11 +8,20 @@ import PageHeader from "../../components/shared/PageHeader";
 import type { Room } from "../../types/room";
 
 export default function ManagerRoomsPage() {
-  const { rooms, loading, error, addRoom, changeStatus } = useRooms();
+  const { rooms, loading, error, addRoom, editRoom, changeStatus } = useRooms();
   const [actionError, setActionError] = useState<string | null>(null);
+  const [editingRoom, setEditingRoom] = useState<Room | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (editingRoom && !rooms.some((room) => room.id === editingRoom.id)) {
+      setEditingRoom(null);
+    }
+  }, [editingRoom, rooms]);
 
   async function handleToggle(room: Room) {
     setActionError(null);
+    setNotice(null);
     try {
       await changeStatus(room.id, !room.is_active);
     } catch (err) {
@@ -32,10 +41,34 @@ export default function ManagerRoomsPage() {
           {error && <p className="form-error form-error--global">{error}</p>}
           {actionError && <p className="form-error form-error--global">{actionError}</p>}
 
-          {!loading && !error && <RoomList rooms={rooms} onToggleActive={handleToggle} />}
+          {notice && <p className="state-message" role="status">{notice}</p>}
+          {!loading && !error && (
+            <RoomList
+              rooms={rooms}
+              onToggleActive={handleToggle}
+              onEdit={(room) => {
+                setNotice(null);
+                setEditingRoom(room);
+              }}
+            />
+          )}
         </section>
-        <section className="auth-panel manager-rooms-form-panel">
-          <RoomForm onSubmit={addRoom} />
+        <section
+          className="auth-panel manager-rooms-form-panel"
+          onFocusCapture={() => {
+            if (!editingRoom) setNotice(null);
+          }}
+        >
+          <RoomForm
+            key={editingRoom?.id ?? "new"}
+            onSubmit={addRoom}
+            room={editingRoom}
+            onUpdate={async (id, input) => {
+              await editRoom(id, input);
+              setNotice("Room updated.");
+            }}
+            onCancel={() => setEditingRoom(null)}
+          />
         </section>
       </div>
     </div>

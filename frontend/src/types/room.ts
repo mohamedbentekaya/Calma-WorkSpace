@@ -20,3 +20,9 @@ export interface CreateRoomInput {
   rows_count: number;
   chairs_per_row: number;
 }
+
+export interface UpdateRoomInput {
+  name: string;
+  room_type: string;
+  description: string;
+}
