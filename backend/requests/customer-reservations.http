@@ -1,7 +1,9 @@
 # Run database/seed.sql before this file. Re-running the seed deletes the reservations this file creates.
 # Run requests in order. Log in as student in step 1; steps 20-22 require manager login, Closed Room lookup, then student login; steps 24-25 require manager login for the security check.
+# Group tests use groupday; steps 12, 12b and 19a to 19e are group tests.
 
 @baseUrl = http://localhost:3000
+@groupday = {{$datetime "YYYY-MM-DD" 12 d}}
 @tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
 @later = {{$datetime "YYYY-MM-DD" 10 d}}
 @yesterday = {{$datetime "YYYY-MM-DD" -1 d}}
@@ -98,21 +100,27 @@ Content-Type: application/json
   "chair_ids": ["{{avail.response.body.chairs[3].id}}"]
 }
 
-### 12. Send two chair ids in C-4 (expect 400)
+### 12. Group reservation, 3 chairs in Quiet Room at groupday 10:00 (expect 201; chairs_count 3, total_amount "7.500", status pending_payment, payment_status unpaid, 3 chairs in the response)
+# @name groupCreated
 POST {{baseUrl}}/api/customer/reservations
 Content-Type: application/json
 
 {
   "room_id": "{{rooms.response.body.$[1].id}}",
   "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
-  "purpose": "personal_revision",
-  "date": "{{later}}",
+  "purpose": "group_training",
+  "date": "{{groupday}}",
   "hour": 10,
   "chair_ids": [
-    "{{avail.response.body.chairs[3].id}}",
-    "{{avail.response.body.chairs[4].id}}"
+    "{{avail.response.body.chairs[0].id}}",
+    "{{avail.response.body.chairs[1].id}}",
+    "{{avail.response.body.chairs[2].id}}"
   ]
 }
+
+### 12b. Availability at groupday 10:00 (expect 200; chairs 1, 2, 3 are reserved, chairs 4, 5, 6 are available)
+# @name availGroup
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{groupday}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
 
 ### 13. Send forbidden customer_id field (expect 400, strict body)
 POST {{baseUrl}}/api/customer/reservations
@@ -186,6 +194,124 @@ Content-Type: application/json
   "date": "{{later}}",
   "hour": 10,
   "chair_ids": ["{{availTraining.response.body.chairs[0].id}}"]
+}
+
+### 19a. Group with duplicate chair ids (expect 400, details say "Chair ids must be unique")
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "group_training",
+  "date": "{{groupday}}",
+  "hour": 10,
+  "chair_ids": [
+    "{{avail.response.body.chairs[0].id}}",
+    "{{avail.response.body.chairs[0].id}}"
+  ]
+}
+
+### 19b. Group with one chair already reserved (expect 409, "One or more chairs are already reserved for this time"; the whole request is rolled back)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "group_training",
+  "date": "{{groupday}}",
+  "hour": 10,
+  "chair_ids": [
+    "{{avail.response.body.chairs[3].id}}",
+    "{{avail.response.body.chairs[4].id}}",
+    "{{avail.response.body.chairs[0].id}}"
+  ]
+}
+
+### 19c. Availability after failed group reservation (expect 200; chairs 4 and 5 are still available)
+# @name availGroupAfterConflict
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{groupday}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 19d. Group mixing Quiet Room and Training Room chairs (expect 404, "Chair not found in this room")
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "group_training",
+  "date": "{{groupday}}",
+  "hour": 10,
+  "chair_ids": [
+    "{{avail.response.body.chairs[0].id}}",
+    "{{availTraining.response.body.chairs[0].id}}"
+  ]
+}
+
+### 19e. Group with 51 chair ids (expect 400, validation details; nothing is saved)
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "group_training",
+  "date": "{{groupday}}",
+  "hour": 10,
+  "chair_ids": [
+    "00000000-0000-0000-0000-000000000101",
+    "00000000-0000-0000-0000-000000000102",
+    "00000000-0000-0000-0000-000000000103",
+    "00000000-0000-0000-0000-000000000104",
+    "00000000-0000-0000-0000-000000000105",
+    "00000000-0000-0000-0000-000000000106",
+    "00000000-0000-0000-0000-000000000107",
+    "00000000-0000-0000-0000-000000000108",
+    "00000000-0000-0000-0000-000000000109",
+    "00000000-0000-0000-0000-000000000110",
+    "00000000-0000-0000-0000-000000000111",
+    "00000000-0000-0000-0000-000000000112",
+    "00000000-0000-0000-0000-000000000113",
+    "00000000-0000-0000-0000-000000000114",
+    "00000000-0000-0000-0000-000000000115",
+    "00000000-0000-0000-0000-000000000116",
+    "00000000-0000-0000-0000-000000000117",
+    "00000000-0000-0000-0000-000000000118",
+    "00000000-0000-0000-0000-000000000119",
+    "00000000-0000-0000-0000-000000000120",
+    "00000000-0000-0000-0000-000000000121",
+    "00000000-0000-0000-0000-000000000122",
+    "00000000-0000-0000-0000-000000000123",
+    "00000000-0000-0000-0000-000000000124",
+    "00000000-0000-0000-0000-000000000125",
+    "00000000-0000-0000-0000-000000000126",
+    "00000000-0000-0000-0000-000000000127",
+    "00000000-0000-0000-0000-000000000128",
+    "00000000-0000-0000-0000-000000000129",
+    "00000000-0000-0000-0000-000000000130",
+    "00000000-0000-0000-0000-000000000131",
+    "00000000-0000-0000-0000-000000000132",
+    "00000000-0000-0000-0000-000000000133",
+    "00000000-0000-0000-0000-000000000134",
+    "00000000-0000-0000-0000-000000000135",
+    "00000000-0000-0000-0000-000000000136",
+    "00000000-0000-0000-0000-000000000137",
+    "00000000-0000-0000-0000-000000000138",
+    "00000000-0000-0000-0000-000000000139",
+    "00000000-0000-0000-0000-000000000140",
+    "00000000-0000-0000-0000-000000000141",
+    "00000000-0000-0000-0000-000000000142",
+    "00000000-0000-0000-0000-000000000143",
+    "00000000-0000-0000-0000-000000000144",
+    "00000000-0000-0000-0000-000000000145",
+    "00000000-0000-0000-0000-000000000146",
+    "00000000-0000-0000-0000-000000000147",
+    "00000000-0000-0000-0000-000000000148",
+    "00000000-0000-0000-0000-000000000149",
+    "00000000-0000-0000-0000-000000000150",
+    "00000000-0000-0000-0000-000000000151"
+  ]
 }
 
 ### 20. Login as manager to look up inactive Closed Room (expect successful login)

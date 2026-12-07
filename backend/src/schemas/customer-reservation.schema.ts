@@ -44,8 +44,8 @@ export const createReservationBody = z.strictObject({
   chair_ids: z
     .array(z.guid())
     .min(1)
-    // C-5 (group) raises max.
-    .max(1)
+    // Group reservation: up to 50 chairs. All chairs belong to one room (the service checks it).
+    .max(50)
     .refine((ids) => new Set(ids).size === ids.length, {
       message: "Chair ids must be unique",
     }),
