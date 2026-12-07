@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idParams } from "./common.schema.js";
 
 function isCalendarDate(value: string) {
   const [year, month, day] = value.split("-").map(Number);
@@ -32,4 +33,16 @@ export const paymentReservationQuery = z.strictObject({
     .optional(),
 });
 
+export const paymentReservationParams = idParams;
+
+export const paymentReservationPaymentBody = z.strictObject({
+  payment_status: z.enum(["paid", "unpaid"]),
+});
+
 export type PaymentReservationQuery = z.infer<typeof paymentReservationQuery>;
+export type PaymentReservationParams = z.infer<
+  typeof paymentReservationParams
+>;
+export type PaymentReservationPaymentBody = z.infer<
+  typeof paymentReservationPaymentBody
+>;

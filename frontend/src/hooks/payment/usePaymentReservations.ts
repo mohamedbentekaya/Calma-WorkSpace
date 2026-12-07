@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as paymentReservationsApi from "../../api/payment/payment-reservations.api";
 import type {
+  PaymentStatus,
   PaymentReservation,
   PaymentReservationFilters,
 } from "../../types/payment-reservation";
@@ -64,6 +65,18 @@ export function usePaymentReservations() {
     await load(nextFilters);
   }
 
+  async function changePayment(id: string, paymentStatus: PaymentStatus) {
+    const updatedReservation =
+      await paymentReservationsApi.setReservationPayment(id, paymentStatus);
+    setReservations((currentReservations) =>
+      currentReservations.map((reservation) =>
+        reservation.id === updatedReservation.id
+          ? updatedReservation
+          : reservation,
+      ),
+    );
+  }
+
   return {
     reservations,
     loading,
@@ -71,5 +84,6 @@ export function usePaymentReservations() {
     appliedFilters,
     reload,
     search,
+    changePayment,
   };
 }

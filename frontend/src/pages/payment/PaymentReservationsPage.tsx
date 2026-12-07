@@ -1,10 +1,15 @@
 // PAGE = call one hook, place the components. No fetch here.
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowLeft } from "react-icons/lu";
 import PaymentReservationFilters from "../../components/payment/reservations/PaymentReservationFilters";
 import PaymentReservationList from "../../components/payment/reservations/PaymentReservationList";
 import PageHeader from "../../components/shared/PageHeader";
 import { usePaymentReservations } from "../../hooks/payment/usePaymentReservations";
+import type {
+  PaymentReservation,
+  PaymentStatus,
+} from "../../types/payment-reservation";
 
 export default function PaymentReservationsPage() {
   const {
@@ -14,7 +19,31 @@ export default function PaymentReservationsPage() {
     appliedFilters,
     reload,
     search,
+    changePayment,
   } = usePaymentReservations();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function handleChangePayment(
+    reservation: PaymentReservation,
+    paymentStatus: PaymentStatus,
+  ) {
+    setActionError(null);
+    setNotice(null);
+    setBusyId(reservation.id);
+
+    try {
+      await changePayment(reservation.id, paymentStatus);
+      setNotice("Payment updated.");
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Something went wrong",
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div className="page payment-reservations-page">
@@ -40,6 +69,16 @@ export default function PaymentReservationsPage() {
         }
       />
 
+      {actionError && (
+        <p className="form-error form-error--global" role="alert">
+          {actionError}
+        </p>
+      )}
+      {notice && (
+        <p className="state-message" role="status">
+          {notice}
+        </p>
+      )}
       {loading && (
         <p className="state-message state-message--loading">Loading...</p>
       )}
@@ -59,7 +98,11 @@ export default function PaymentReservationsPage() {
       )}
       {!loading && !error && (
         <>
-          <PaymentReservationList reservations={reservations} />
+          <PaymentReservationList
+            reservations={reservations}
+            onChangePayment={handleChangePayment}
+            busyId={busyId}
+          />
           {reservations.length === 200 && (
             <p className="dashboard-note">
               Showing the first 200 results. Use the filters to narrow down.

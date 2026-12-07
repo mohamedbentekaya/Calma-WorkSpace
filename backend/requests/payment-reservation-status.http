@@ -1,0 +1,96 @@
+# Run seed.sql again to reset reservations after these tests.
+@baseUrl = http://localhost:3000
+
+### 1. Login as payment agent (run this first, it saves the cookie)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "payment@test.com", "password": "Password123!" }
+
+### 2. List reservations to read seed ids (expect 200)
+GET {{baseUrl}}/api/payment/reservations
+
+### 3. Mark reservation 1 paid (expect 200, confirmed, paid, paid_at set)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 4. Mark reservation 1 paid again (expect 200, paid_at unchanged)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 5. Mark reservation 1 unpaid (expect 200, pending_payment, paid_at null)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "unpaid" }
+
+### 6. Mark cancelled reservation 3 paid (expect 409 with database message)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000003/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 7. Mark cancelled reservation 3 unpaid (expect 200 unchanged: same payment_status, so the payment rules trigger does not run)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000003/payment
+Content-Type: application/json
+
+{ "payment_status": "unpaid" }
+
+### 8. Unknown reservation id (expect 404)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-0000000000ff/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 9. Invalid reservation id (expect 400)
+PATCH {{baseUrl}}/api/payment/reservations/abc/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 10. Invalid payment status (expect 400)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "maybe" }
+
+### 11. Extra body field (expect 400)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "paid", "status": "confirmed" }
+
+### 12. Empty body (expect 400)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+### 13. Login as customer (then run step 14, expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 14. Customer cannot change reservation payment status (expect 403)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }
+
+### 15. Login as manager (then run step 16, expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 16. Manager cannot change reservation payment status (expect 403)
+PATCH {{baseUrl}}/api/payment/reservations/00000000-0000-0000-0000-000000000001/payment
+Content-Type: application/json
+
+{ "payment_status": "paid" }

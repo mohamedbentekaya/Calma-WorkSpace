@@ -4,7 +4,9 @@ export type ReservationEffectiveStatus =
   | "cancelled"
   | "completed";
 
-export type ReservationPaymentStatus = "unpaid" | "paid";
+export type PaymentStatus = "paid" | "unpaid";
+
+export type ReservationPaymentStatus = PaymentStatus;
 
 export interface PaymentReservation {
   id: string;
