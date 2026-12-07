@@ -153,87 +153,94 @@ Do not add libraries (no axios, no TanStack Query, no ORM) without a real requir
 ```
 Calma-WorkSpace/
 ├── backend/
-│   ├── requests/                 .http test files (REST Client)
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── tsconfig.json
+│   ├── requests/                 .http tests (REST Client)
+│   │   ├── duration-options.http
 │   │   ├── equipment.http
+│   │   ├── payment-reservation-status.http
+│   │   ├── payment-reservations.http
 │   │   ├── room-dimensions.http
 │   │   └── rooms.http
 │   ├── src/
 │   │   ├── config/env.ts
-│   │   ├── db/
-│   │   │   ├── pool.ts
-│   │   │   └── transaction.ts    withTransaction()
-│   │   ├── lib/
-│   │   │   ├── auth.ts           Better Auth setup
-│   │   │   └── errors.ts         AppError
-│   │   ├── middleware/
-│   │   │   ├── auth.ts           requireAuth, requireRole
-│   │   │   ├── validate.ts       Zod for params/query/body
-│   │   │   └── errorHandler.ts   the only place that sends errors
-│   │   ├── schemas/              Zod only
-│   │   │   ├── common.schema.ts
-│   │   │   ├── equipment.schema.ts
-│   │   │   └── room.schema.ts
-│   │   ├── models/               SQL only
-│   │   │   ├── equipment.model.ts
-│   │   │   └── room.model.ts
-│   │   ├── services/             business rules
-│   │   │   ├── equipment.service.ts
-│   │   │   └── room.service.ts
-│   │   ├── controllers/          req -> service -> res
+│   │   ├── controllers/
+│   │   │   ├── duration-option.controller.ts
 │   │   │   ├── equipment.controller.ts
+│   │   │   ├── payment-reservation.controller.ts
 │   │   │   └── room.controller.ts
+│   │   ├── db/pool.ts, transaction.ts
+│   │   ├── lib/auth.ts, errors.ts
+│   │   ├── middleware/auth.ts, errorHandler.ts, validate.ts
+│   │   ├── models/
+│   │   │   ├── duration-option.model.ts
+│   │   │   ├── equipment.model.ts
+│   │   │   ├── payment-reservation.model.ts
+│   │   │   └── room.model.ts
 │   │   ├── routes/
-│   │   │   ├── customer.ts
-│   │   │   ├── equipment.routes.ts
-│   │   │   ├── manager.ts        role routers (mounted in server.ts)
-│   │   │   ├── monitoring.ts
-│   │   │   ├── payment.ts
-│   │   │   └── rooms.routes.ts   resource router (mounted by manager.ts)
+│   │   │   ├── customer.ts, monitoring.ts
+│   │   │   ├── duration-options.routes.ts, equipment.routes.ts
+│   │   │   ├── manager.ts, payment.ts
+│   │   │   ├── payment-reservations.routes.ts
+│   │   │   └── rooms.routes.ts
+│   │   ├── schemas/
+│   │   │   ├── common.schema.ts
+│   │   │   ├── duration-option.schema.ts
+│   │   │   ├── equipment.schema.ts
+│   │   │   ├── payment-reservation.schema.ts
+│   │   │   └── room.schema.ts
 │   │   ├── scripts/seed-users.ts
+│   │   ├── services/
+│   │   │   ├── duration-option.service.ts
+│   │   │   ├── equipment.service.ts
+│   │   │   ├── payment-reservation.service.ts
+│   │   │   └── room.service.ts
 │   │   └── server.ts
-│   ├── .env.example, package.json, tsconfig.json
-│
 ├── frontend/
+│   ├── .env.example, package.json, package-lock.json, tsconfig.json
+│   ├── vite.config.ts, index.html
 │   ├── src/
-│   │   ├── api/                  fetch calls only, one folder per role
-│   │   │   └── manager/
-│   │   │       ├── equipment.api.ts
-│   │   │       ├── room-dimensions.api.ts
-│   │   │       ├── room-equipment.api.ts
-│   │   │       └── rooms.api.ts
-│   │   ├── hooks/                state, loading, error, actions
-│   │   │   └── manager/
-│   │   │       ├── useEquipment.ts
-│   │   │       ├── useRoomDimensions.ts
-│   │   │       ├── useRoomEquipment.ts
-│   │   │       └── useRooms.ts
-│   │   ├── types/                shapes of backend data
-│   │   │   ├── equipment.ts
-│   │   │   ├── room-dimensions.ts
-│   │   │   └── room.ts
-│   │   ├── lib/
-│   │   │   ├── auth-client.ts
-│   │   │   ├── dev-users.ts
-│   │   │   └── http.ts           fetch wrapper + ApiError
-│   │   ├── components/
-│   │   │   ├── shared/           AppShell, PageHeader, DevUserPicker, RequireRole, UserStatus
-│   │   │   └── manager/
-│   │   │       ├── equipment/    EquipmentForm.tsx, EquipmentList.tsx, RoomEquipmentForm.tsx
-│   │   │       └── rooms/         RoomDimensionsForm.tsx, RoomForm.tsx, RoomList.tsx
-│   │   ├── pages/
-│   │   │   ├── manager/          ManagerRoutes.tsx, ManagerDashboardPage.tsx, ManagerRoomsPage.tsx,
-│   │   │   │                     ManagerEquipmentPage.tsx, ManagerRoomEquipmentPage.tsx,
-│   │   │   │                     ManagerRoomDimensionsPage.tsx
-│   │   │   ├── payment/          PaymentDashboardPage.tsx, PaymentRoutes.tsx
-│   │   │   ├── customer/         CustomerDashboardPage.tsx, CustomerRoutes.tsx
-│   │   │   ├── monitoring/       MonitoringDashboardPage.tsx, MonitoringRoutes.tsx
-│   │   │   └── HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
-│   │   ├── App.tsx, main.tsx, index.css
-│   ├── .env.example, package.json, tsconfig.json, vite.config.ts
-│   ├── index.html
-│
+│   │   ├── api/manager/
+│   │   │   ├── equipment.api.ts, room-dimensions.api.ts
+│   │   │   ├── room-equipment.api.ts, rooms.api.ts
+│   │   ├── api/payment/
+│   │   │   ├── duration-options.api.ts, payment-reservations.api.ts
+│   │   ├── components/manager/equipment/
+│   │   │   ├── EquipmentForm.tsx, EquipmentList.tsx, RoomEquipmentForm.tsx
+│   │   ├── components/manager/rooms/
+│   │   │   ├── RoomDimensionsForm.tsx, RoomForm.tsx, RoomList.tsx
+│   │   ├── components/payment/duration-options/
+│   │   │   ├── DurationOptionForm.tsx, DurationOptionList.tsx
+│   │   ├── components/payment/reservations/
+│   │   │   ├── PaymentReservationFilters.tsx, PaymentReservationList.tsx
+│   │   ├── components/shared/
+│   │   │   ├── AppShell.tsx, DevUserPicker.tsx, PageHeader.tsx
+│   │   │   └── RequireRole.tsx, UserStatus.tsx
+│   │   ├── hooks/manager/
+│   │   │   ├── useEquipment.ts, useRoomDimensions.ts
+│   │   │   ├── useRoomEquipment.ts, useRooms.ts
+│   │   ├── hooks/payment/
+│   │   │   ├── useDurationOptions.ts, usePaymentReservations.ts
+│   │   ├── lib/auth-client.ts, dev-users.ts, http.ts
+│   │   ├── pages/customer/CustomerDashboardPage.tsx, CustomerRoutes.tsx
+│   │   ├── pages/manager/
+│   │   │   ├── ManagerDashboardPage.tsx, ManagerEquipmentPage.tsx
+│   │   │   ├── ManagerRoomDimensionsPage.tsx, ManagerRoomEquipmentPage.tsx
+│   │   │   └── ManagerRoomsPage.tsx, ManagerRoutes.tsx
+│   │   ├── pages/monitoring/MonitoringDashboardPage.tsx, MonitoringRoutes.tsx
+│   │   ├── pages/payment/
+│   │   │   ├── PaymentDashboardPage.tsx, PaymentDurationOptionsPage.tsx
+│   │   │   └── PaymentReservationsPage.tsx, PaymentRoutes.tsx
+│   │   ├── pages/HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
+│   │   ├── types/duration-option.ts, equipment.ts, payment-reservation.ts
+│   │   ├── types/room-dimensions.ts, room.ts
+│   │   ├── App.tsx, index.css, main.tsx
 ├── database/schema.sql, seed.sql
-├── CLAUDE.md, DESIGN.md, PRODUCT.md, PROJECT_STATE.md, .gitignore
+├── .gitignore
+├── CLAUDE.md, DESIGN.md, PRODUCT.md, PROJECT_STATE.md
+├── README.md
 ```
 
 ### Naming rules
@@ -516,13 +523,13 @@ Global design tokens and styles (`index.css`) are changed only by BT, after a ST
 ### Tasks
 Lane Staff:
 - S-1 Rooms API (DONE, reference slice)
-- S-2 Change room dimensions (keep chair IDs, deactivate chairs outside the grid, never touch booked chairs)
-- S-3 Equipment API
-- S-4 Manager UI: rooms (list, create, activate done; edit form missing)
-- S-5 Manager UI: equipment and dimension change
-- S-6 Duration options and prices (API and UI)
-- S-7 Reservations list with search by customer name and date (API and UI)
-- S-8 Mark paid and unpaid (API and UI)
+- S-2 Change room dimensions (DONE; keep chair IDs, deactivate chairs outside the grid, never touch booked chairs)
+- S-3 Equipment API (DONE)
+- S-4 Manager UI: rooms (DONE; edit mode inside RoomForm)
+- S-5 Manager UI: equipment and dimension change (DONE)
+- S-6 Duration options and prices (DONE; API and UI)
+- S-7 Reservations list with search by customer name and date (DONE; API and UI)
+- S-8 Mark paid and unpaid (DONE; API and UI)
 
 Lane Customer:
 - C-1 Browse active rooms and room details
