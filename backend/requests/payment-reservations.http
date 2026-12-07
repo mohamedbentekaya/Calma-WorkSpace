@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:3000
+
+### 1. Login as payment agent (run this first, it saves the cookie)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "payment@test.com", "password": "Password123!" }
+
+### 2. List all reservations (expect 200, sorted by start time descending)
+GET {{baseUrl}}/api/payment/reservations
+
+### 3. Filter by customer name "student" (expect 200)
+GET {{baseUrl}}/api/payment/reservations?customer_name=student
+
+### 4. Filter by customer name in different case (expect 200, same result as step 3)
+GET {{baseUrl}}/api/payment/reservations?customer_name=STUDENT
+
+### 5. Filter by a name with no matches (expect 200, empty array)
+GET {{baseUrl}}/api/payment/reservations?customer_name=zzz
+
+### 6. Percent sign is matched literally (expect 200, must not return everyone)
+GET {{baseUrl}}/api/payment/reservations?customer_name=%25
+
+### 7. Filter by date (expect 200; replace with tomorrow's date, seed has reservations tomorrow)
+GET {{baseUrl}}/api/payment/reservations?date=2026-12-08
+
+### 8. Filter by customer name and date (expect 200)
+GET {{baseUrl}}/api/payment/reservations?customer_name=student&date=2026-12-08
+
+### 9. Invalid calendar date (expect 400)
+GET {{baseUrl}}/api/payment/reservations?date=2026-13-45
+
+### 10. Invalid date format (expect 400)
+GET {{baseUrl}}/api/payment/reservations?date=abc
+
+### 11. Unknown query parameter (expect 400)
+GET {{baseUrl}}/api/payment/reservations?foo=1
+
+### 12. Customer name is too long (101 characters; expect 400)
+GET {{baseUrl}}/api/payment/reservations?customer_name=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+### 13. Login as customer (then run step 14, expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 14. Customer cannot list payment reservations (expect 403)
+GET {{baseUrl}}/api/payment/reservations
+
+### 15. Login as manager (then run step 16, expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 16. Manager cannot list payment reservations (expect 403)
+GET {{baseUrl}}/api/payment/reservations
