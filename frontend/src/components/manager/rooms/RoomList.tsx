@@ -51,6 +51,13 @@ export default function RoomList({ rooms, onToggleActive }: Props) {
                   >
                     Equipment
                   </Link>
+                  <Link
+                    className="button button--secondary room-list__action"
+                    to={`/manager/rooms/${room.id}/dimensions`}
+                    aria-label={`Change dimensions for ${room.name}`}
+                  >
+                    Dimensions
+                  </Link>
                 </td>
               </tr>
             ))}
