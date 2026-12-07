@@ -16,7 +16,7 @@ Update this file when a shared decision changes (STOP B rules apply).
 - S-2 Change room dimensions API: DONE (`room-dimensions.http`). The dimension form is part of S-5.
 - S-3 Equipment API: DONE (`equipment.http`).
 - S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
-- NEXT: S-3 frontend (equipment UI), then S-5, S-6, S-7, S-8.
+- S-3 Equipment UI: DONE (list, create, rename, delete at /manager/equipment). and then - NEXT: S-5b (room equipment checkboxes and dimensions form), then S-4 edit form, S-6, S-7, S-8. Also delete the line - BT: update these lines if you finished another task.
 - BT: update these lines if you finished another task.
 
 ### Lane Customer (BA)
@@ -176,6 +176,7 @@ frontend/src/
     pages/manager/ManagerDashboardPage.tsx, ManagerRoomsPage.tsx, ManagerRoutes.tsx
     pages/customer, pages/payment, pages/monitoring (dashboard + routes only)
     pages/HomePage.tsx, LoginPage.tsx, RegisterPage.tsx
+    api/manager/equipment.api.ts, hooks/manager/useEquipment.ts, types/equipment.ts, components/manager/equipment/EquipmentForm.tsx, EquipmentList.tsx, pages/manager/ManagerEquipmentPage.tsx
 ```
 
 Reusable helpers:
@@ -201,7 +202,16 @@ Error JSON shape: `{ "error": "message", "details": [{ "field": "...", "message"
 | PATCH | /rooms/:id/status | set is_active |
 | PATCH | /rooms/:id/dimensions | change rows_count and chairs_per_row. Keeps chair ids, deactivates chairs outside the grid, refuses (409) if a removed chair has a current or future reservation. Returns `{ room, summary }` |
 
-Equipment endpoints (S-3) are in `backend/requests/equipment.http`. BT: add the table here.
+Equipment (S-3), tested in `backend/requests/equipment.http`:
+
+| Method | Path | What |
+|---|---|---|
+| GET | /equipment | all equipment `{ id, name, created_at }`, sorted by name |
+| POST | /equipment | body `{ name }` (trim, 1 to 100). 201. Duplicate name: 409 |
+| PATCH | /equipment/:id | body `{ name }`. 404 if unknown, 409 if duplicate |
+| DELETE | /equipment/:id | `{ deleted: true }`. The database removes the room links. 404 if unknown |
+| GET | /rooms/:id/equipment | equipment of one room. 404 if the room is unknown |
+| PUT | /rooms/:id/equipment | body `{ equipment_ids: string[] }`. Replaces ALL links in one transaction. Unknown id: 400 |
 
 ### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`
 
@@ -238,7 +248,7 @@ Lane Staff: BT, branch staff/backoffice. Lane Customer: BA, branch customer/moni
 ### Lane Staff (manager and payment agent)
 Backend: routes/manager.ts, routes/payment.ts, and files `room.*`, `equipment.*`, `duration-option.*`, `payment-reservation.*` in schemas, models, services, controllers, routes, plus requests/rooms.http, equipment.http, duration-options.http, payment-*.http.
 Frontend: api/manager, api/payment, hooks/manager, hooks/payment, components/manager, components/payment, pages/manager, pages/payment, types/room.ts, equipment.ts, duration-option.ts, payment-*.ts.
-Tasks: S-1 DONE, S-2 DONE, S-3 API DONE, S-4 manager UI rooms (edit form missing), S-5 manager UI equipment and dimensions, S-6 duration options and prices, S-7 reservations list with search, S-8 mark paid and unpaid.
+Tasks: S-1 DONE, S-2 DONE, S-3 DONE (API and UI), S-4 manager UI rooms (edit form missing), S-5 manager UI equipment and dimensions, S-6 duration options and prices, S-7 reservations list with search, S-8 mark paid and unpaid.
 
 ### Lane Customer (customer and monitoring agent)
 Backend: routes/customer.ts, routes/monitoring.ts, and files prefixed `customer-` or `monitoring-` in schemas, models, services, controllers, routes, plus requests/customer-*.http, monitoring-*.http.
