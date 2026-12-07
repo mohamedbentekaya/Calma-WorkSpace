@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowLeft } from "react-icons/lu";
+import { LuArrowLeft, LuClock } from "react-icons/lu";
 import PageHeader from "../../components/shared/PageHeader";
 
 export default function PaymentDashboardPage() {
@@ -9,6 +9,15 @@ export default function PaymentDashboardPage() {
         title="Payment Dashboard"
         description="Reservations and cash payments will be here."
       />
+      <div className="dashboard-tiles">
+        <Link className="action-tile" to="/payment/duration-options">
+          <h2>
+            <LuClock className="ui-icon" aria-hidden="true" focusable="false" />
+            Duration options and prices
+          </h2>
+          <p>Set duration options and per-chair prices for active rooms.</p>
+        </Link>
+      </div>
       <p className="dashboard-note">More tools are coming.</p>
       <p className="page-nav">
         <Link className="back-link" to="/">
