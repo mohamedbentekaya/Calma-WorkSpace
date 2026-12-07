@@ -1,0 +1,105 @@
+@baseUrl = http://localhost:3000
+
+### 1. Login as payment agent (run this first, it saves the cookie)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "payment@test.com", "password": "Password123!" }
+
+### 2. List active rooms (expect 200, sorted by name; Quiet Room is item 2)
+# @name activeRooms
+GET {{baseUrl}}/api/payment/rooms
+
+### 3. List Quiet Room duration options (expect 200, sorted by duration)
+GET {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+
+### 4. Create duration option (expect 201)
+# @name createDurationOption
+POST {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 75, "price_per_chair": "2.500" }
+
+### 5. Create duplicate active duration (expect 409)
+POST {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 75, "price_per_chair": "3.000" }
+
+### 6. Invalid price precision (expect 400)
+POST {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 90, "price_per_chair": "2.5555" }
+
+### 7. Invalid duration (expect 400)
+POST {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 0, "price_per_chair": "2.500" }
+
+### 8. Unknown room (expect 404)
+POST {{baseUrl}}/api/payment/rooms/00000000-0000-0000-0000-0000000000ff/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 90, "price_per_chair": "2.500" }
+
+### 9. Update price (expect 200, price_per_chair remains a string)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}
+Content-Type: application/json
+
+{ "price_per_chair": "3.250" }
+
+### 10. Update with an extra field (expect 400)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}
+Content-Type: application/json
+
+{ "price_per_chair": "3.250", "duration_minutes": 90 }
+
+### 11. Deactivate option (expect 200, is_active false)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}/status
+Content-Type: application/json
+
+{ "is_active": false }
+
+### 12. Reactivate option (expect 200, is_active true)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}/status
+Content-Type: application/json
+
+{ "is_active": true }
+
+### 13. Deactivate option before creating a replacement (expect 200)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}/status
+Content-Type: application/json
+
+{ "is_active": false }
+
+### 14. Create a replacement active option (expect 201)
+# @name replacementDurationOption
+POST {{baseUrl}}/api/payment/rooms/{{activeRooms.response.body.$[1].id}}/duration-options
+Content-Type: application/json
+
+{ "duration_minutes": 75, "price_per_chair": "3.500" }
+
+### 15. Reactivate while an active duplicate exists (expect 409)
+PATCH {{baseUrl}}/api/payment/duration-options/{{createDurationOption.response.body.id}}/status
+Content-Type: application/json
+
+{ "is_active": true }
+
+### 16. Unknown duration option (expect 404)
+PATCH {{baseUrl}}/api/payment/duration-options/00000000-0000-0000-0000-0000000000ff
+Content-Type: application/json
+
+{ "price_per_chair": "1.000" }
+
+### 17. Login as manager (then run step 18, expect 403)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 18. Manager cannot list payment rooms (expect 403)
+GET {{baseUrl}}/api/payment/rooms
