@@ -1,0 +1,99 @@
+.room-map__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.room-map__fields .form-field {
+  margin: 0;
+}
+
+.room-map__panel,
+.room-map__legend {
+  --chair-available: #22a06b;
+  --chair-reserved: #dc4448;
+  --chair-running: #e7ae2e;
+}
+
+.room-map__panel {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid #dedede;
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.room-map__title {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.room-map__legend {
+  margin-bottom: var(--space-2);
+}
+
+.room-map__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.room-map__grid {
+  display: grid;
+  grid-auto-rows: minmax(5rem, auto);
+  gap: 0.625rem;
+  width: max-content;
+  min-width: 100%;
+}
+
+.room-map__chair {
+  display: flex;
+  min-width: 3.5rem;
+  min-height: 5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 0.75rem;
+  color: var(--color-surface);
+}
+
+.room-map__chair--available {
+  background: var(--chair-available);
+}
+
+.room-map__chair--reserved {
+  background: var(--chair-reserved);
+}
+
+.room-map__chair--running {
+  background: var(--chair-running);
+}
+
+.room-map__chair .ui-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.room-map__chair-number {
+  font-weight: 700;
+}
+
+.room-map__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+.room-map__time-range {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 48rem) {
+  .room-map__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -17,6 +17,9 @@ export default function CustomerRoomDetailPage() {
         </Link>
       </p>
       <PageHeader title={room?.name ?? "Room details"} />
+      <Link className="button button--primary" to={`/customer/rooms/${id}/availability`}>
+        Check availability
+      </Link>
       {loading && <p className="state-message state-message--loading">Loading...</p>}
       {error && <p className="form-error form-error--global">{error}</p>}
       {!loading && !error && room && <CustomerRoomDetails room={room} />}
