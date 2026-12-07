@@ -4,9 +4,10 @@ import type { Room } from "../../../types/room";
 type Props = {
   rooms: Room[];
   onToggleActive: (room: Room) => void;
+  onEdit: (room: Room) => void;
 };
 
-export default function RoomList({ rooms, onToggleActive }: Props) {
+export default function RoomList({ rooms, onToggleActive, onEdit }: Props) {
   if (rooms.length === 0) return <p className="empty-state">No rooms yet.</p>;
 
   return (
@@ -58,6 +59,14 @@ export default function RoomList({ rooms, onToggleActive }: Props) {
                   >
                     Dimensions
                   </Link>
+                  <button
+                    type="button"
+                    className="button button--secondary room-list__action"
+                    onClick={() => onEdit(room)}
+                    aria-label={`Edit ${room.name}`}
+                  >
+                    Edit
+                  </button>
                 </td>
               </tr>
             ))}

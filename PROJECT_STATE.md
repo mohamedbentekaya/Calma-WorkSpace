@@ -15,11 +15,12 @@ Update this file when a shared decision changes (STOP B rules apply).
 - S-1 Rooms API: DONE (reference slice, `backend/requests/rooms.http`).
 - S-2 Change room dimensions API: DONE (`room-dimensions.http`). The dimension form is part of S-5.
 - S-3 Equipment API: DONE (`equipment.http`).
-- S-4 Manager UI rooms: PARTLY DONE (list, create, activate/deactivate work; the edit form for name, type and description is missing).
+- S-4 DONE (edit mode inside RoomForm, no separate page)
 - S-3 Equipment UI: DONE (list, create, rename, delete at /manager/equipment).
 - S-5b-1 Room equipment checkboxes: DONE (page /manager/rooms/:id/equipment).
 - S-5b-2 Room dimensions form: DONE (page /manager/rooms/:id/dimensions, shows the change summary).
-- NEXT: S-4 edit form for rooms, then S-6, S-7, S-8.
+- S-6 Duration options API: DONE backend (duration-options.http). Frontend NEXT.
+- NEXT: S-6 frontend, S-7, S-8.
 - BT: update these lines if you finished another task.
 
 ### Lane Customer (BA)
@@ -216,6 +217,16 @@ Equipment (S-3), tested in `backend/requests/equipment.http`:
 | GET | /rooms/:id/equipment | equipment of one room. 404 if the room is unknown |
 | PUT | /rooms/:id/equipment | body `{ equipment_ids: string[] }`. Replaces ALL links in one transaction. Unknown id: 400 |
 
+### /api/payment (role: payment_agent)
+
+| Method | Path | What |
+|---|---|---|
+| GET | /rooms | active rooms only, `{ id, name }`, sorted by name |
+| GET | /rooms/:id/duration-options | all duration options for the room, sorted by duration; 404 if the room is unknown |
+| POST | /rooms/:id/duration-options | create an option with `{ duration_minutes, price_per_chair }`; 201, 404 if room is unknown, 409 for duplicate active duration |
+| PATCH | /duration-options/:id | update `{ price_per_chair }`; 404 if option is unknown |
+| PATCH | /duration-options/:id/status | update `{ is_active }`; 404 if option is unknown, 409 if reactivation duplicates an active duration |
+
 ### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`
 
 | Method | Path | What |
@@ -228,6 +239,7 @@ Equipment (S-3), tested in `backend/requests/equipment.http`:
 POST /reservations errors: 400 validation or "Start time must be in the future", 404 "Room not found" / "Duration option not found" / "Chair not found in this room", 409 "One or more chairs are already reserved for this time" (23P01) or a database rule message (23514).
 
 Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (and ping routes of the other roles where they still exist).
+
 
 ## 9. Decisions
 

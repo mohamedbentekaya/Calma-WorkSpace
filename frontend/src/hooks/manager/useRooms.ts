@@ -1,7 +1,7 @@
 // HOOK = state + loading + error + actions. No JSX.
 import { useCallback, useEffect, useState } from "react";
 import * as roomsApi from "../../api/manager/rooms.api";
-import type { CreateRoomInput, Room } from "../../types/room";
+import type { CreateRoomInput, Room, UpdateRoomInput } from "../../types/room";
 
 export function useRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -29,10 +29,15 @@ export function useRooms() {
     await reload();
   }
 
+  async function editRoom(id: string, input: UpdateRoomInput) {
+    await roomsApi.updateRoom(id, input);
+    await reload();
+  }
+
   async function changeStatus(id: string, isActive: boolean) {
     await roomsApi.setRoomStatus(id, isActive);
     await reload();
   }
 
-  return { rooms, loading, error, reload, addRoom, changeStatus };
+  return { rooms, loading, error, reload, addRoom, editRoom, changeStatus };
 }
