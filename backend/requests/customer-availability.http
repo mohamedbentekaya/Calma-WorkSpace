@@ -1,0 +1,79 @@
+# Run database/seed.sql before this file. The 'running now' test only works for about 2 hours after the seed.
+# Run requests in order. Log in as student in step 1; steps 10-12 require manager login, inactive-room lookup, then student login; steps 17-18 require manager login for the security check.
+
+@baseUrl = http://localhost:3000
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+
+### 1. Login as student (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 2. List active rooms (expect 200, 3 rooms sorted by name)
+# @name rooms
+GET {{baseUrl}}/api/customer/rooms
+
+### 3. Get Quiet Room details (expect 200; first duration option is 60 minutes)
+# @name quiet
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}
+
+### 4. Get Quiet Room availability tomorrow at 10:00 (expect 200; chairs 1-2 reserved, chairs 3-6 available)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 5. Get Quiet Room availability tomorrow at 15:00 (expect 200; all 6 chairs available)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=15&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 6. Get Training Room details (expect 200; first duration option is 60 minutes)
+# @name training
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[2].id}}
+
+### 7. Get Training Room availability tomorrow at 08:00 (expect 200; chairs 7-8 running, all others available; only right after seed)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[2].id}}/availability?date={{tomorrow}}&hour=8&duration_option_id={{training.response.body.duration_options[0].id}}
+
+### 8. Use an unknown duration option (expect 404, Duration option not found)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id=00000000-0000-0000-0000-0000000000ff
+
+### 9. Use Quiet Room's option with Training Room (expect 404, Duration option not found)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[2].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 10. Login as manager before looking up the inactive room (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 11. Find Closed Room's id as manager (expect 200, only Closed Room)
+# @name closedRooms
+GET {{baseUrl}}/api/manager/rooms?is_active=false
+
+### 12. Login as student again (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 13. Request availability for inactive Closed Room (expect 404, Room not found)
+GET {{baseUrl}}/api/customer/rooms/{{closedRooms.response.body.$[0].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 14. Use bad hour 25 (expect 400 with details)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=25&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 15. Use bad date (expect 400)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date=2026-13-45&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 16. Omit required query values (expect 400)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability
+
+### 17. Login as manager before the wrong-role check (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 18. Request availability as manager (expect 403)
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
