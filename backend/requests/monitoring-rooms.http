@@ -1,0 +1,95 @@
+# Run database/seed.sql before this file. occupied_now for Training Room is 2 only for about 2 hours after the seed.
+# Rooms sorted by name: [0] Meeting, [1] Quiet, [2] Training.
+# Run requests in order. Seeded occupancy checks are time-sensitive.
+
+@baseUrl = http://localhost:3000
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+
+### 1. Login as monitoring agent (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "monitoring@test.com", "password": "Password123!" }
+
+### 2. List active rooms (expect 200, 3 rooms sorted by name; no Closed Room; active_chairs 8, 6, 15; occupied_now 0, 0, 2 right after seed)
+# @name rooms
+GET {{baseUrl}}/api/monitoring/rooms
+
+### 3. Get Quiet Room details (expect 200, 3 duration options; first is 60 minutes and price_per_chair is "2.500")
+# @name quiet
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}
+
+### 4. Get Quiet Room availability tomorrow at 10:00 (expect 200; chairs 1-2 reserved, chairs 3-6 available; chair 3 is available because its reservation is cancelled)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 5a. Get Training Room details for its duration option id (expect 200)
+# @name training
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[2].id}}
+
+### 5b. Get Training Room availability tomorrow at 08:00 (expect 200; chairs 7-8 running, all others available; only right after seed)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[2].id}}/availability?date={{tomorrow}}&hour=8&duration_option_id={{training.response.body.duration_options[0].id}}
+
+### 6. Check privacy by eye (response has no customer_id, email, or reservation id)
+
+### 7a. Login as manager to find the inactive Closed Room (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 7b. Find Closed Room's id as manager (expect 200, only Closed Room)
+# @name closedRooms
+GET {{baseUrl}}/api/manager/rooms?is_active=false
+
+### 7c. Login as monitoring agent again (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "monitoring@test.com", "password": "Password123!" }
+
+### 7d. Get inactive Closed Room (expect 404, Room not found)
+GET {{baseUrl}}/api/monitoring/rooms/{{closedRooms.response.body.$[0].id}}
+
+### 8. Get unknown room (expect 404, Room not found)
+GET {{baseUrl}}/api/monitoring/rooms/00000000-0000-0000-0000-0000000000ff
+
+### 9. Get room with bad id (expect 400)
+GET {{baseUrl}}/api/monitoring/rooms/abc
+
+### 10. Use an unknown duration option (expect 404, Duration option not found)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id=00000000-0000-0000-0000-0000000000ff
+
+### 11. Use Quiet Room's option with Training Room (expect 404, Duration option not found)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[2].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 12a. Use hour 25 (expect 400)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=25&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 12b. Use invalid calendar date (expect 400)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}/availability?date=2026-13-45&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 12c. Omit required availability query values (expect 400)
+GET {{baseUrl}}/api/monitoring/rooms/{{rooms.response.body.$[1].id}}/availability
+
+### 13. Login as student (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 13b. List monitoring rooms as student (expect 403)
+GET {{baseUrl}}/api/monitoring/rooms
+
+### 14. Login as manager (expect successful login)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 14b. List monitoring rooms as manager (expect 403)
+GET {{baseUrl}}/api/monitoring/rooms

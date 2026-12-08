@@ -4,6 +4,7 @@ import { LuArrowLeft } from "react-icons/lu";
 import { ApiError } from "../../lib/http";
 import AvailabilityForm from "../../components/customer/room-map/AvailabilityForm";
 import RoomMap from "../../components/customer/room-map/RoomMap";
+import ChairSelectionBar from "../../components/customer/reservations/ChairSelectionBar";
 import ReservationConfirmation from "../../components/customer/reservations/ReservationConfirmation";
 import ReservationForm from "../../components/customer/reservations/ReservationForm";
 import PageHeader from "../../components/shared/PageHeader";
@@ -15,6 +16,8 @@ import type {
   CreateCustomerReservationResponse,
   ReservationPurpose,
 } from "../../types/customer-reservation";
+
+const MAX_CHAIRS = 50;
 
 function getTodayInTunis() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis" }).format(new Date());
@@ -88,43 +91,69 @@ export default function CustomerRoomAvailabilityPage() {
     reload,
   } = useCustomerAvailability(id, availabilityQuery);
   const { createReservation, saving } = useCreateCustomerReservation();
-  const [selectedChairId, setSelectedChairId] = useState<string | null>(null);
+  const [selectedChairIds, setSelectedChairIds] = useState<string[]>([]);
+  const [showForm, setShowForm] = useState(false);
   const [createdReservation, setCreatedReservation] =
     useState<CreateCustomerReservationResponse | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitDetails, setSubmitDetails] = useState<ValidationDetail[]>([]);
 
   useEffect(() => {
-    setSelectedChairId(null);
+    setSelectedChairIds([]);
+    setShowForm(false);
     setCreatedReservation(null);
     setSubmitError(null);
     setSubmitDetails([]);
   }, [id, value.date, value.hour, value.durationOptionId]);
 
   useEffect(() => {
-    if (!selectedChairId || !availability) return;
-    const chair = availability.chairs.find((item) => item.id === selectedChairId);
-    if (!chair || chair.state !== "available") setSelectedChairId(null);
-  }, [availability, selectedChairId]);
+    if (!availability) return;
+    const availableChairIds = new Set(
+      availability.chairs
+        .filter((chair) => chair.state === "available")
+        .map((chair) => chair.id)
+    );
+    setSelectedChairIds((current) => {
+      const remaining = current.filter((chairId) => availableChairIds.has(chairId));
+      return remaining.length === current.length ? current : remaining;
+    });
+  }, [availability]);
 
-  const selectedChair = availability?.chairs.find(
-    (chair) => chair.id === selectedChairId && chair.state === "available"
-  );
+  const selectedChairIdSet = new Set(selectedChairIds);
+  const selectedChairs = (availability?.chairs ?? [])
+    .filter(
+      (chair) => chair.state === "available" && selectedChairIdSet.has(chair.id)
+    )
+    .sort((left, right) => left.chair_number - right.chair_number);
 
   function handleSelectChair(chairId: string) {
-    setSelectedChairId((current) => (current === chairId ? null : chairId));
+    setSelectedChairIds((current) => {
+      if (current.includes(chairId)) {
+        return current.filter((selectedId) => selectedId !== chairId);
+      }
+      if (current.length >= MAX_CHAIRS) return current;
+      return [...current, chairId];
+    });
+    setShowForm(false);
+    setSubmitError(null);
+    setSubmitDetails([]);
+  }
+
+  function clearSelection() {
+    setSelectedChairIds([]);
+    setShowForm(false);
     setSubmitError(null);
     setSubmitDetails([]);
   }
 
   function handleCancelReservation() {
-    setSelectedChairId(null);
+    setShowForm(false);
     setSubmitError(null);
     setSubmitDetails([]);
   }
 
   async function handleCreateReservation(purpose: ReservationPurpose) {
-    if (!selectedChairId || !selectedDuration) return;
+    if (selectedChairs.length === 0 || !selectedDuration) return;
 
     setSubmitError(null);
     setSubmitDetails([]);
@@ -135,16 +164,18 @@ export default function CustomerRoomAvailabilityPage() {
         purpose,
         date: value.date,
         hour: value.hour,
-        chair_ids: [selectedChairId],
+        chair_ids: selectedChairs.map((chair) => chair.id),
       });
       setCreatedReservation(reservation);
-      setSelectedChairId(null);
+      setSelectedChairIds([]);
+      setShowForm(false);
       reload();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Something went wrong");
       setSubmitDetails(err instanceof ApiError ? getValidationDetails(err.details) : []);
       if (err instanceof ApiError && err.status === 409) {
-        setSelectedChairId(null);
+        setSelectedChairIds([]);
+        setShowForm(false);
         reload();
       }
     }
@@ -187,7 +218,7 @@ export default function CustomerRoomAvailabilityPage() {
                 chairs={availability.chairs}
                 rowsCount={room.rows_count}
                 chairsPerRow={room.chairs_per_row}
-                selectedChairId={selectedChairId}
+                selectedChairIds={selectedChairIds}
                 onSelectChair={
                   createdReservation || saving
                     ? undefined
@@ -198,12 +229,24 @@ export default function CustomerRoomAvailabilityPage() {
                 Selected time: {formatTunisTime(availability.start_time)} to{" "}
                 {formatTunisTime(availability.end_time)}
               </p>
+              {!createdReservation && (
+                <ChairSelectionBar
+                  chairNumbers={selectedChairs.map((chair) => chair.chair_number)}
+                  maxChairs={MAX_CHAIRS}
+                  onReserve={() => setShowForm(true)}
+                  onClear={clearSelection}
+                />
+              )}
             </>
           ) : null}
-          {selectedChair && selectedDuration && availability && !createdReservation && (
+          {showForm &&
+            selectedChairs.length > 0 &&
+            selectedDuration &&
+            availability &&
+            !createdReservation && (
             <ReservationForm
-              key={selectedChair.id}
-              chairNumber={selectedChair.chair_number}
+              key="customer-reservation-form"
+              chairNumbers={selectedChairs.map((chair) => chair.chair_number)}
               roomName={room.name}
               startTime={availability.start_time}
               endTime={availability.end_time}
@@ -216,7 +259,7 @@ export default function CustomerRoomAvailabilityPage() {
               onCancel={handleCancelReservation}
             />
           )}
-          {!selectedChair && submitError && !createdReservation && (
+          {!showForm && submitError && !createdReservation && (
             <div className="customer-reservation__submit-error">
               <p className="form-error form-error--global" role="alert">
                 {submitError}

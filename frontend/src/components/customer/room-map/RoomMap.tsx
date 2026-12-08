@@ -7,7 +7,7 @@ type Props = {
   chairs: AvailabilityChair[];
   rowsCount: number;
   chairsPerRow: number;
-  selectedChairId?: string | null;
+  selectedChairIds?: string[];
   onSelectChair?: (chair: AvailabilityChair) => void;
 };
 
@@ -31,7 +31,7 @@ export default function RoomMap({
   chairs,
   rowsCount,
   chairsPerRow,
-  selectedChairId = null,
+  selectedChairIds = [],
   onSelectChair,
 }: Props) {
   const counts = chairs.reduce(
@@ -59,7 +59,7 @@ export default function RoomMap({
         >
           {chairs.map((chair) => {
             const selected =
-              chair.state === "available" && chair.id === selectedChairId;
+              chair.state === "available" && selectedChairIds.includes(chair.id);
             const selectable = chair.state === "available" && onSelectChair !== undefined;
             const className = [
               "room-map__chair",
