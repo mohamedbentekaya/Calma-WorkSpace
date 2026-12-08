@@ -88,12 +88,100 @@
   margin-bottom: var(--space-4);
 }
 
+.customer-reservation__selection-bar {
+  margin-top: var(--space-4);
+}
+
+.customer-reservation__selection-text {
+  margin-bottom: var(--space-3);
+}
+
+.customer-reservation__selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.customer-reservation__selection-limit {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 @media (min-width: 40rem) {
   .customer-reservation__summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .customer-reservation__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.customer-reservation__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.customer-reservation__item {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.customer-reservation__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.customer-reservation__heading h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.customer-reservation__status-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.customer-reservation__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.customer-reservation__details > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.customer-reservation__details dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.customer-reservation__details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.customer-reservation__note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 40rem) {
+  .customer-reservation__heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .customer-reservation__details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

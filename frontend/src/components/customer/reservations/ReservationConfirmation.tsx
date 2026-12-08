@@ -23,6 +23,10 @@ export default function ReservationConfirmation({
   onDone,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const chairNumbers = reservation.chairs
+    .map((chair) => chair.chair_number)
+    .sort((left, right) => left - right)
+    .join(", ");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -57,8 +61,12 @@ export default function ReservationConfirmation({
             <dd>{roomName}</dd>
           </div>
           <div>
-            <dt>Chair number</dt>
-            <dd>{reservation.chairs[0].chair_number}</dd>
+            <dt>Chairs</dt>
+            <dd>{chairNumbers}</dd>
+          </div>
+          <div>
+            <dt>Number of chairs</dt>
+            <dd>{reservation.chairs_count}</dd>
           </div>
           <div>
             <dt>Time</dt>
@@ -77,7 +85,7 @@ export default function ReservationConfirmation({
         </p>
         <p>Pay in cash at the center to confirm your reservation.</p>
         <button className="button button--primary" type="button" onClick={onDone}>
-          Reserve another chair
+          Reserve more chairs
         </button>
       </section>
     </dialog>

@@ -4,7 +4,7 @@ import type { ReservationPurpose } from "../../../types/customer-reservation";
 import "./customer-reservations.css";
 
 type Props = {
-  chairNumber: number;
+  chairNumbers: number[];
   roomName: string;
   startTime: string;
   endTime: string;
@@ -35,7 +35,7 @@ function formatTunisTime(value: string) {
 }
 
 export default function ReservationForm({
-  chairNumber,
+  chairNumbers,
   roomName,
   startTime,
   endTime,
@@ -47,6 +47,8 @@ export default function ReservationForm({
   onSubmit,
   onCancel,
 }: Props) {
+  const chairCount = chairNumbers.length;
+  const chairLabel = `${chairCount} chair${chairCount === 1 ? "" : "s"}`;
   const purposeId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [purpose, setPurpose] = useState<ReservationPurpose>("personal_revision");
@@ -75,22 +77,26 @@ export default function ReservationForm({
     <dialog
       ref={dialogRef}
       className="customer-reservation__dialog"
-      aria-label={`Reserve chair ${chairNumber}`}
+      aria-label={`Reserve ${chairLabel}`}
       onCancel={handleDialogCancel}
     >
       <section
         className="auth-panel customer-reservation__panel"
-        aria-label="Reserve this chair"
+        aria-label={`Reserve ${chairLabel}`}
       >
-        <h2>Reserve chair {chairNumber}</h2>
+        <h2>Reserve {chairLabel}</h2>
         <dl className="customer-reservation__summary">
           <div>
             <dt>Room</dt>
             <dd>{roomName}</dd>
           </div>
           <div>
-            <dt>Chair</dt>
-            <dd>{chairNumber}</dd>
+            <dt>Chairs</dt>
+            <dd>{chairNumbers.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>Number of chairs</dt>
+            <dd>{chairCount}</dd>
           </div>
           <div>
             <dt>Time</dt>
@@ -144,7 +150,7 @@ export default function ReservationForm({
 
           <div className="customer-reservation__actions">
             <button className="button button--primary" type="submit" disabled={saving}>
-              {saving ? "Reserving..." : "Reserve chair"}
+              {saving ? "Reserving..." : `Reserve chair${chairCount === 1 ? "" : "s"}`}
             </button>
             <button className="button button--secondary" type="button" onClick={onCancel}>
               Cancel

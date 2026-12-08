@@ -32,5 +32,31 @@ export interface CreateCustomerReservationResponse {
   chairs_count: number;
   total_amount: string;
   created_at: string;
-  chairs: [CustomerReservationChair];
+  chairs: CustomerReservationChair[];
+}
+
+export type ReservationStatus =
+  | "pending_payment"
+  | "confirmed"
+  | "cancelled"
+  | "completed";
+
+export interface CustomerReservation {
+  id: string;
+  room_id: string;
+  room_name: string;
+  purpose: ReservationPurpose;
+  status: "pending_payment" | "confirmed" | "cancelled";
+  effective_status: ReservationStatus;
+  payment_status: "unpaid" | "paid";
+  start_time: string;
+  end_time: string;
+  duration_minutes: number;
+  price_per_chair: string;
+  chairs_count: number;
+  total_amount: string;
+  paid_at: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+  chair_numbers: number[];
 }

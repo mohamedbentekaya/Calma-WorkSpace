@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuArrowLeft, LuDoorOpen } from "react-icons/lu";
+import { LuArrowLeft, LuCalendarCheck, LuDoorOpen } from "react-icons/lu";
 import PageHeader from "../../components/shared/PageHeader";
 
 export default function CustomerDashboardPage() {
@@ -7,7 +7,7 @@ export default function CustomerDashboardPage() {
     <div className="page dashboard-page">
       <PageHeader
         title="Customer Dashboard"
-        description="Browse rooms and see their equipment and prices."
+        description="Browse rooms and see your reservations."
       />
       <div className="dashboard-tiles">
         <Link className="action-tile" to="/customer/rooms">
@@ -16,6 +16,13 @@ export default function CustomerDashboardPage() {
             Rooms
           </h2>
           <p>See rooms, equipment and prices.</p>
+        </Link>
+        <Link className="action-tile" to="/customer/reservations">
+          <h2>
+            <LuCalendarCheck className="ui-icon" aria-hidden="true" focusable="false" />
+            My reservations
+          </h2>
+          <p>See your reservations and their status.</p>
         </Link>
       </div>
       <p className="dashboard-note">More tools are coming.</p>
