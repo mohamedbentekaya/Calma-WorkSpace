@@ -1,4 +1,4 @@
-import { LuArmchair, LuCheck, LuClock, LuX } from "react-icons/lu";
+import { LuArmchair } from "react-icons/lu";
 import type { AvailabilityChair, ChairState } from "../../../types/customer-availability";
 import RoomMapLegend from "./RoomMapLegend";
 import "./room-map.css";
@@ -12,20 +12,10 @@ type Props = {
 };
 
 const stateLabels: Record<ChairState, string> = {
-  available: "Available",
+  available: "Empty",
   reserved: "Reserved",
-  running: "Running now",
+  running: "In use",
 };
-
-function ChairStateIcon({ state }: { state: ChairState }) {
-  if (state === "available") {
-    return <LuCheck className="ui-icon" aria-hidden="true" focusable="false" />;
-  }
-  if (state === "reserved") {
-    return <LuX className="ui-icon" aria-hidden="true" focusable="false" />;
-  }
-  return <LuClock className="ui-icon" aria-hidden="true" focusable="false" />;
-}
 
 export default function RoomMap({
   chairs,
@@ -46,7 +36,7 @@ export default function RoomMap({
     <section className="room-map__panel" aria-label="Room map">
       <h2 className="room-map__title">Room map</h2>
       <p className="room-map__counts">
-        {counts.available} available, {counts.reserved} reserved, {counts.running} running now
+        {counts.available} empty, {counts.reserved} reserved, {counts.running} in use
       </p>
       <RoomMapLegend />
       <div className="room-map__scroll">
@@ -76,11 +66,8 @@ export default function RoomMap({
             const stateLabel = stateLabels[chair.state];
             const chairContents = (
               <>
-                <ChairStateIcon state={chair.state} />
+                <LuArmchair className="ui-icon" aria-hidden="true" focusable="false" />
                 <span className="room-map__chair-number">{chair.chair_number}</span>
-                <span className="room-map__chair-state">
-                  {selected ? "Selected" : stateLabel}
-                </span>
               </>
             );
 
@@ -94,8 +81,8 @@ export default function RoomMap({
                   aria-pressed={selected}
                   aria-label={
                     selected
-                      ? `Chair ${chair.chair_number}, available, selected`
-                      : `Chair ${chair.chair_number}, available, select`
+                      ? `Chair ${chair.chair_number}, empty, selected`
+                      : `Chair ${chair.chair_number}, empty, select`
                   }
                   onClick={() => onSelectChair(chair)}
                 >

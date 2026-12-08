@@ -9,12 +9,6 @@
   margin: 0;
 }
 
-.room-map__legend-note {
-  margin: var(--space-2) 0 var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .room-map__panel {
   min-width: 0;
   padding: var(--space-4);
@@ -73,11 +67,7 @@
 }
 
 .room-map__chair--reserved {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--chair-reserved) 0 0.5rem,
-    #84272a 0.5rem 0.8rem
-  );
+  background: var(--chair-reserved);
   color: var(--color-surface);
 }
 
@@ -112,14 +102,6 @@
 
 .room-map__chair-number {
   font-weight: 700;
-}
-
-.room-map__chair-state {
-  font-size: 0.625rem;
-}
-
-.room-map__legend-note {
-  margin: var(--space-2) 0 0;
 }
 
 .room-map__time-range {

@@ -9,7 +9,7 @@ Update this file when a shared decision changes (STOP B rules apply).
 - Sprint 1 foundation: DONE (project init, PostgreSQL, Better Auth, register, login, role guards).
 - Phase 0 (shared setup): DONE.
 - Refactor R-1 to R-5: DONE. Layered backend (routes, schemas, controllers, services, models), frontend folders (api, hooks, types, components by role), `.http` test files, CLAUDE.md and PROJECT_STATE.md. Merged into main.
-- Design (D9): DONE and merged into main. PRODUCT.md, DESIGN.md, colors (UI-1), app frame, home page and dashboard template (UI-2), manager rooms page restyle. Lane Customer frontend can start (merge main first).
+- Design (D9): DONE and merged into main. PRODUCT.md, DESIGN.md, colors (UI-1), app frame, home page and dashboard template (UI-2), manager rooms page restyle.
 
 ### Lane Staff (BT)
 - S-1 Rooms API: DONE (reference slice, `backend/requests/rooms.http`).
@@ -26,13 +26,12 @@ Update this file when a shared decision changes (STOP B rules apply).
 - BT: update these lines if you finished another task.
 
 ### Lane Customer (BA)
-- C-1 Browse rooms API: DONE backend (tested by BA with `customer-rooms.http`).
-- C-2 Availability API: DONE backend (tested by BA with `customer-availability.http`).
-- C-4 Individual reservation API: DONE backend (tested by BA with `customer-reservations.http`).
-- Branch customer/monitoring has main merged (design included).
-- NEXT: C-1 frontend (room list and details), then C-3 RoomMap.
-- Not started: C-5 group reservation, C-6 my reservations, C-7 cancel, C-8 and C-9 monitoring.
-- Note: the tests above passed on BA's machine. Claude did not review the code of C-1, C-2 and C-4.
+- C-1 to C-9: DONE and tested (backend and frontend).
+- Customer endpoints: GET /rooms, GET /rooms/:id, GET /rooms/:id/availability, GET /reservations, POST /reservations (1 to 50 chairs, all or nothing), PATCH /reservations/:id/cancel.
+- Monitoring endpoints: GET /rooms, GET /rooms/:id, GET /rooms/:id/availability (read only; no customer data).
+- Customer pages: /customer/rooms, /customer/rooms/:id, /customer/rooms/:id/availability, /customer/reservations.
+- Monitoring pages: /monitoring, /monitoring/rooms/:id.
+- The earlier note that Claude had not reviewed C-1, C-2 and C-4 is out of date; Claude read C-4 to C-7 while extending it.
 
 ## 2. Stack
 
@@ -232,16 +231,26 @@ Equipment (S-3), tested in `backend/requests/equipment.http`:
 | PATCH | /reservations/:id/payment | set the reservation payment status |
 | GET | /ping | payment API health check |
 
-### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`
+### /api/customer (role: customer), tested in `customer-rooms.http`, `customer-availability.http`, `customer-reservations.http`, `customer-my-reservations.http`, `customer-cancel-reservation.http`
 
 | Method | Path | What |
 |---|---|---|
 | GET | /rooms | active rooms only, sorted by name. Each room: id, name, room_type, description, rows_count, chairs_per_row, capacity, equipment [{ id, name }] |
 | GET | /rooms/:id | one active room, same fields plus duration_options [{ id, duration_minutes, price_per_chair }] (active only, sorted by minutes). Unknown or inactive id: 404 "Room not found" |
 | GET | /rooms/:id/availability?date=YYYY-MM-DD&hour=0..23&duration_option_id=guid | active chairs of the room with state `available`, `reserved` or `running`. Returns room_id, date, hour, duration_option_id, duration_minutes, start_time, end_time, chairs [{ id, chair_number, row_number, column_number, state }]. 404 "Room not found" or "Duration option not found" |
-| POST | /reservations | create ONE reservation with ONE chair. Body (strict): room_id, duration_option_id, purpose, date, hour (number), chair_ids (exactly 1 in C-4). Returns 201 with the reservation and chairs [{ id, chair_number }]. Status is pending_payment and payment_status is unpaid |
+| GET | /reservations | list the authenticated customer's reservations only |
+| POST | /reservations | create ONE reservation for 1 to 50 chairs, all or nothing. Body (strict): room_id, duration_option_id, purpose, date, hour (number), chair_ids. Returns 201 with the reservation and chairs [{ id, chair_number }]. Status is pending_payment and payment_status is unpaid |
+| PATCH | /reservations/:id/cancel | cancel an eligible unpaid reservation that has not started |
 
 POST /reservations errors: 400 validation or "Start time must be in the future", 404 "Room not found" / "Duration option not found" / "Chair not found in this room", 409 "One or more chairs are already reserved for this time" (23P01) or a database rule message (23514).
+
+### /api/monitoring (role: monitoring_agent), tested in `monitoring-rooms.http`
+
+| Method | Path | What |
+|---|---|---|
+| GET | /rooms | active rooms for occupancy monitoring |
+| GET | /rooms/:id | one room |
+| GET | /rooms/:id/availability | room chair availability; read only and returns no customer data |
 
 Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (and ping routes of the other roles where they still exist).
 
@@ -259,7 +268,7 @@ Also: GET /api/health, GET /api/health/db, GET /api/me, GET /api/manager/ping (a
 - D9: styling starts now. Design guide: PRODUCT.md, DESIGN.md, Impeccable skill in Copilot. BT's restyle is merged into main, so Lane Customer builds its frontend on top of it.
 - D10 (time zone): dates and hours sent by the customer are read in `Africa/Tunis`, computed in SQL (`(date + hour hours) AT TIME ZONE 'Africa/Tunis'`).
 - D11 (availability state): `reserved` = a blocking reservation overlaps the selected time. `running` = a blocking reservation covers now(). If both are true, `reserved` wins. Cancelled reservations never block. The availability endpoint returns no reservation ids and no customer data.
-- D12 (reservation body): the reservation body is strict. The customer id always comes from `res.locals.user.id`, never from the body. The money total is calculated in SQL, never in JavaScript. C-5 (group) only raises the `chair_ids` maximum.
+- D12 (reservation body): the reservation body is strict. The customer id always comes from `res.locals.user.id`, never from the body. The money total is calculated in SQL, never in JavaScript. Group reservations accept 1 to 50 chairs and are all or nothing.
 
 ## 10. Lanes and file ownership
 
@@ -273,7 +282,7 @@ Tasks: S-1 DONE, S-2 DONE, S-3 DONE (API and UI), S-4 DONE (edit mode inside Roo
 ### Lane Customer (customer and monitoring agent)
 Backend: routes/customer.ts, routes/monitoring.ts, and files prefixed `customer-` or `monitoring-` in schemas, models, services, controllers, routes, plus requests/customer-*.http, monitoring-*.http.
 Frontend: api/customer, api/monitoring, hooks/customer, hooks/monitoring, components/customer (RoomMap lives here, monitoring reuses it), components/monitoring, pages/customer, pages/monitoring, types/customer-*.ts, monitoring-*.ts.
-Tasks: C-1 browse rooms (backend DONE, frontend NEXT), C-2 availability API (DONE), C-3 RoomMap, C-4 individual reservation (backend DONE, frontend not started), C-5 group reservation and double-booking errors, C-6 my reservations, C-7 cancel, C-8 monitoring API, C-9 monitoring UI.
+Tasks: C-1 to C-9 DONE and tested (backend and frontend).
 
 ### Shared files (STOP B: stop and talk before changing)
 server.ts, App.tsx, main.tsx, index.css, lib/auth.ts, lib/errors.ts, lib/http.ts, lib/auth-client.ts, config/env.ts, db/*, middleware/*, schemas/common.schema.ts, components/shared/*, schema.sql, seed.sql, README.md, CLAUDE.md, PROJECT_STATE.md, PRODUCT.md, DESIGN.md, any package.json, any new npm package, any new top-level folder.
