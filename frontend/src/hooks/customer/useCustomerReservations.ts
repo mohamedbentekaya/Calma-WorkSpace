@@ -19,9 +19,18 @@ export function useCustomerReservations() {
     }
   }, []);
 
+  const cancelReservation = useCallback(
+    async (id: string) => {
+      const reservation = await reservationsApi.cancelCustomerReservation(id);
+      await reload();
+      return reservation;
+    },
+    [reload]
+  );
+
   useEffect(() => {
     reload();
   }, [reload]);
 
-  return { reservations, loading, error, reload };
+  return { reservations, loading, error, reload, cancelReservation };
 }

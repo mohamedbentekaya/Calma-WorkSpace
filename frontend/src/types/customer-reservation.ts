@@ -60,3 +60,11 @@ export interface CustomerReservation {
   created_at: string;
   chair_numbers: number[];
 }
+
+export interface CancelCustomerReservationResponse {
+  id: string;
+  status: "cancelled";
+  effective_status: "cancelled";
+  payment_status: "unpaid" | "paid";
+  cancelled_at: string | null;
+}

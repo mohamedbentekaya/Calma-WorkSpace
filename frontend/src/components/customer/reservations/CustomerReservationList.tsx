@@ -5,6 +5,7 @@ import "./customer-reservations.css";
 
 type Props = {
   reservations: CustomerReservation[];
+  onCancel?: (reservation: CustomerReservation) => void;
 };
 
 const purposeLabels: Record<ReservationPurpose, string> = {
@@ -32,7 +33,10 @@ function formatTime(value: string) {
   });
 }
 
-export default function CustomerReservationList({ reservations }: Props) {
+export default function CustomerReservationList({
+  reservations,
+  onCancel,
+}: Props) {
   if (reservations.length === 0) {
     return (
       <>
@@ -88,9 +92,24 @@ export default function CustomerReservationList({ reservations }: Props) {
             </div>
           </dl>
           {reservation.effective_status === "pending_payment" && (
-            <p className="customer-reservation__note">
-              Pay in cash at the center to confirm your reservation.
-            </p>
+            <div className="customer-reservation__item-actions">
+              <p className="customer-reservation__note">
+                Pay in cash at the center to confirm your reservation.
+              </p>
+              {onCancel &&
+                new Date(reservation.start_time) > new Date() && (
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    aria-label={`Cancel reservation, ${reservation.room_name}, ${formatDate(
+                      reservation.start_time
+                    )} ${formatTime(reservation.start_time)}`}
+                    onClick={() => onCancel(reservation)}
+                  >
+                    Cancel reservation
+                  </button>
+                )}
+            </div>
           )}
         </li>
       ))}
