@@ -11,3 +11,8 @@ export async function create(_req: Request, res: Response) {
     await customerReservationService.createReservation(customerId, body)
   );
 }
+
+export async function list(_req: Request, res: Response) {
+  const customerId: string = res.locals.user.id;
+  res.json(await customerReservationService.listMyReservations(customerId));
+}

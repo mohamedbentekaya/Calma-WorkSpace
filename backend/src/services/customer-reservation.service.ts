@@ -103,3 +103,7 @@ export async function createReservation(
     throw err;
   }
 }
+
+export async function listMyReservations(customerId: string) {
+  return customerReservationModel.findReservationsByCustomer(pool, customerId);
+}

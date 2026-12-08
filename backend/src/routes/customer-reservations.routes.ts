@@ -6,6 +6,7 @@ import { createReservationBody } from "../schemas/customer-reservation.schema.js
 
 const router = Router();
 
+router.get("/", customerReservationController.list);
 router.post(
   "/",
   validate({ body: createReservationBody }),

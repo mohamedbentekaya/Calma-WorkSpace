@@ -1,0 +1,97 @@
+# Run database/seed.sql first (a fresh seed gives the counts below). Run requests in order.
+
+@baseUrl = http://localhost:3000
+@later = {{$datetime "YYYY-MM-DD" 10 d}}
+
+### 1. Login as student (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 2. List student reservations (expect 200; exactly 2 items, newest start first: Quiet Room tomorrow 10:00, 120 min, pending_payment, chair_numbers [1], total_amount "4.500", payment_status unpaid; then reservation 6 in Training Room, chair_numbers [7, 8], total_amount "11.000", confirmed and paid_at not null; effective_status is confirmed until its end_time passes, then completed)
+# @name studentReservations
+GET {{baseUrl}}/api/customer/reservations
+
+# 3. Check by eye: the student list above does NOT contain ids ending in 2, 3, 4 or 5 (other customers' reservations).
+
+### 4. Login as school (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "school@test.com", "password": "Password123!" }
+
+### 4b. List school reservations (expect 200; exactly 1 item: reservation 3, effective_status cancelled, cancelled_at not null, payment_status unpaid)
+# @name schoolReservations
+GET {{baseUrl}}/api/customer/reservations
+
+### 5. Login as developer (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "developer@test.com", "password": "Password123!" }
+
+### 5b. List developer reservations (expect 200; exactly 1 item: reservation 2, confirmed and paid, Quiet Room, 240 min, total_amount "8.000", chair_numbers [2])
+# @name developerReservations
+GET {{baseUrl}}/api/customer/reservations
+
+### 6. Login as entrepreneur (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "entrepreneur@test.com", "password": "Password123!" }
+
+### 6b. List entrepreneur reservations (expect 200; exactly 2 items: reservation 5 in 2 days, chair_numbers [1, 2, 3, 4, 5, 6], pending_payment, total_amount "33.000"; then reservation 4 from yesterday in Meeting Room, effective_status completed, status confirmed, total_amount "4.000")
+# @name entrepreneurReservations
+GET {{baseUrl}}/api/customer/reservations
+
+### 7. Login as student for the new reservation test (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 7b. List active rooms for the student (expect 200, 3 rooms sorted by name)
+# @name rooms
+GET {{baseUrl}}/api/customer/rooms
+
+### 7c. Get Quiet Room details (expect 200; first duration option is 60 minutes)
+# @name quiet
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}
+
+### 7d. Get Quiet Room availability later at 10:00 (expect 200; chair 4 is available)
+# @name availLater
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{later}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 7e. Create one-chair reservation later (expect 201; pending_payment/unpaid, one chair)
+# @name laterReservation
+POST {{baseUrl}}/api/customer/reservations
+Content-Type: application/json
+
+{
+  "room_id": "{{rooms.response.body.$[1].id}}",
+  "duration_option_id": "{{quiet.response.body.duration_options[0].id}}",
+  "purpose": "personal_revision",
+  "date": "{{later}}",
+  "hour": 10,
+  "chair_ids": ["{{availLater.response.body.chairs[3].id}}"]
+}
+
+### 7f. List student reservations after creating one (expect 200; exactly 3 items, new reservation first with chairs_count 1)
+# @name studentReservationsAfterCreate
+GET {{baseUrl}}/api/customer/reservations
+
+### 8. Login as manager (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 8b. List reservations as manager (expect 403, "Not allowed for your role")
+GET {{baseUrl}}/api/customer/reservations

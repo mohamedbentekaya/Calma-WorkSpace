@@ -40,6 +40,26 @@ export interface CreatedReservation {
   created_at: Date;
 }
 
+export interface CustomerReservationRow {
+  id: string;
+  room_id: string;
+  room_name: string;
+  purpose: string;
+  status: string;
+  effective_status: "pending_payment" | "confirmed" | "cancelled" | "completed";
+  payment_status: string;
+  start_time: Date;
+  end_time: Date;
+  duration_minutes: number;
+  price_per_chair: string;
+  chairs_count: number;
+  total_amount: string;
+  paid_at: Date | null;
+  cancelled_at: Date | null;
+  created_at: Date;
+  chair_numbers: number[];
+}
+
 export async function findActiveRoom(db: Db, roomId: string) {
   const result = await db.query<ActiveRoom>(
     "SELECT id FROM rooms WHERE id = $1 AND is_active = true",
@@ -145,4 +165,22 @@ export async function insertReservationChair(
      VALUES ($1, $2, $3)`,
     [reservationId, chairId, roomId]
   );
+}
+
+export async function findReservationsByCustomer(db: Db, customerId: string) {
+  const result = await db.query<CustomerReservationRow>(
+    `SELECT r.id, r.room_id, rm.name AS room_name, r.purpose, r.status, r.effective_status, r.payment_status,
+            r.start_time, r.end_time, r.duration_minutes, r.price_per_chair, r.chairs_count, r.total_amount,
+            r.paid_at, r.cancelled_at, r.created_at,
+            COALESCE((SELECT array_agg(c.chair_number ORDER BY c.chair_number)
+                        FILTER (WHERE c.chair_number IS NOT NULL)
+                        FROM reservation_chairs rc JOIN chairs c ON c.id = rc.chair_id
+                       WHERE rc.reservation_id = r.id), '{}') AS chair_numbers
+       FROM reservations_with_status r
+       JOIN rooms rm ON rm.id = r.room_id
+      WHERE r.customer_id = $1
+      ORDER BY r.start_time DESC, r.created_at DESC`,
+    [customerId]
+  );
+  return result.rows;
 }
