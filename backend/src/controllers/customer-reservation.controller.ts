@@ -16,3 +16,9 @@ export async function list(_req: Request, res: Response) {
   const customerId: string = res.locals.user.id;
   res.json(await customerReservationService.listMyReservations(customerId));
 }
+
+export async function cancel(_req: Request, res: Response) {
+  const { id } = res.locals.params as { id: string };
+  const customerId: string = res.locals.user.id;
+  res.json(await customerReservationService.cancelMyReservation(customerId, id));
+}

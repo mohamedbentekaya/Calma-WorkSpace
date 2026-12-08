@@ -60,6 +60,18 @@ export interface CustomerReservationRow {
   chair_numbers: number[];
 }
 
+export interface ReservationForCustomer {
+  id: string;
+  status: string;
+}
+
+export interface CancelledReservation {
+  id: string;
+  status: string;
+  payment_status: string;
+  cancelled_at: Date | null;
+}
+
 export async function findActiveRoom(db: Db, roomId: string) {
   const result = await db.query<ActiveRoom>(
     "SELECT id FROM rooms WHERE id = $1 AND is_active = true",
@@ -183,4 +195,29 @@ export async function findReservationsByCustomer(db: Db, customerId: string) {
     [customerId]
   );
   return result.rows;
+}
+
+export async function findReservationForCustomer(
+  db: Db,
+  id: string,
+  customerId: string
+) {
+  const result = await db.query<ReservationForCustomer>(
+    `SELECT id, status
+       FROM reservations
+      WHERE id = $1 AND customer_id = $2`,
+    [id, customerId]
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function cancelReservation(db: Db, id: string, customerId: string) {
+  const result = await db.query<CancelledReservation>(
+    `UPDATE reservations
+        SET status = 'cancelled'
+      WHERE id = $1 AND customer_id = $2
+      RETURNING id, status, payment_status, cancelled_at`,
+    [id, customerId]
+  );
+  return result.rows[0] ?? null;
 }

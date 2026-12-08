@@ -107,3 +107,37 @@ export async function createReservation(
 export async function listMyReservations(customerId: string) {
   return customerReservationModel.findReservationsByCustomer(pool, customerId);
 }
+
+export async function cancelMyReservation(customerId: string, id: string) {
+  const reservation = await customerReservationModel.findReservationForCustomer(
+    pool,
+    id,
+    customerId
+  );
+  if (!reservation) throw new AppError(404, "Reservation not found");
+  if (reservation.status === "cancelled") {
+    throw new AppError(409, "This reservation is already cancelled");
+  }
+
+  try {
+    const cancelled = await customerReservationModel.cancelReservation(
+      pool,
+      id,
+      customerId
+    );
+    if (!cancelled) throw new AppError(404, "Reservation not found");
+
+    return {
+      id: cancelled.id,
+      status: cancelled.status,
+      effective_status: "cancelled" as const,
+      payment_status: cancelled.payment_status,
+      cancelled_at: cancelled.cancelled_at,
+    };
+  } catch (err) {
+    if (getErrorCode(err) === "23514") {
+      throw new AppError(409, (err as Error).message);
+    }
+    throw err;
+  }
+}

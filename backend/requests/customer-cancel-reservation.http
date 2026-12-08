@@ -1,0 +1,70 @@
+# Run database/seed.sql first. Re-run it after this file, because it cancels seed reservations. Run requests in order.
+
+@baseUrl = http://localhost:3000
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+
+### 1. Login as student (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "student@test.com", "password": "Password123!" }
+
+### 2. Cancel student reservation 1 (expect 200; status and effective_status cancelled, cancelled_at not null)
+# @name cancelledReservation
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000001/cancel
+
+### 3. Cancel reservation 1 again (expect 409, "This reservation is already cancelled")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000001/cancel
+
+### 4a. List active rooms (expect 200, 3 rooms sorted by name)
+# @name rooms
+GET {{baseUrl}}/api/customer/rooms
+
+### 4b. Get Quiet Room details (expect 200; first duration option is 60 minutes)
+# @name quiet
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}
+
+### 4c. Check Quiet Room availability tomorrow at 10:00 (expect 200; chair 1 available, chair 2 reserved)
+# @name availTomorrow
+GET {{baseUrl}}/api/customer/rooms/{{rooms.response.body.$[1].id}}/availability?date={{tomorrow}}&hour=10&duration_option_id={{quiet.response.body.duration_options[0].id}}
+
+### 5. Cancel student reservation 6 (paid, running now; expect 409, "A paid reservation cannot be cancelled")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000006/cancel
+
+### 6. Cancel reservation 2 owned by developer (expect 404, "Reservation not found")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000002/cancel
+
+### 7. Cancel unknown reservation (expect 404, "Reservation not found")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-0000000000ff/cancel
+
+### 8. Cancel with an invalid id (expect 400 with validation details)
+PATCH {{baseUrl}}/api/customer/reservations/abc/cancel
+
+### 9. List my reservations after cancellation (expect 200; reservation 1 has effective_status cancelled and cancelled_at not null)
+# @name studentReservations
+GET {{baseUrl}}/api/customer/reservations
+
+### 10. Login as entrepreneur (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "entrepreneur@test.com", "password": "Password123!" }
+
+### 10b. Cancel entrepreneur reservation 4 (paid, yesterday; expect 409, "A paid reservation cannot be cancelled")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000004/cancel
+
+### 11. Cancel entrepreneur reservation 5 (unpaid, in 2 days, 6 chairs; expect 200, status cancelled)
+# @name cancelledGroupReservation
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000005/cancel
+
+### 12. Login as manager (expect successful login; cookie is kept)
+POST {{baseUrl}}/api/auth/sign-in/email
+Content-Type: application/json
+Origin: http://localhost:5173
+
+{ "email": "manager@test.com", "password": "Password123!" }
+
+### 12b. Cancel reservation as manager (expect 403, "Not allowed for your role")
+PATCH {{baseUrl}}/api/customer/reservations/00000000-0000-0000-0000-000000000001/cancel
